@@ -97,4 +97,16 @@ assert.match(desktopCss,/--sidebar:260px/,"Desktop sidebar width must be consist
 assert.match(desktopCss,/margin-left:var\(--sidebar\)/,"Desktop content must remain aligned to the fixed sidebar");
 assert.match(desktopCss,/overflow-x:auto/,"Wide tables must remain scrollable within their wrappers");
 
+
+const staffMobile=readFileSync(new URL("../staff-mobile.js",import.meta.url),"utf8");
+assert.match(html,/id="page-staf-profile"/,"STAF profile page must exist");
+assert.match(nav,/page:"staf-profile",label:"Profil"/,"STAF footer must open Profile");
+assert.match(html,/showPage\('staff-evaluation'\)/,"Evaluation shortcut must be in App Features");
+assert.match(html,/showPage\('settings'\)/,"Settings shortcut must be in App Features");
+assert.match(staffMobile,/cloudPost\("saveProfilePhoto"/,"Profile photo upload must use the backend");
+assert.match(staffMobile,/cloudPost\("changeOwnPassword"/,"Password change must use the backend");
+assert.match(backend,/case "saveProfilePhoto"/,"Backend must expose profile photo upload");
+assert.match(backend,/case "changeOwnPassword"/,"Backend must expose verified password change");
+assert.match(backend,/user\.password!==hashPassword_\(current\)/,"Backend must verify the current password");
+
 console.log("Responsive navigation and layout checks passed for "+rolesChecked+" roles.");
