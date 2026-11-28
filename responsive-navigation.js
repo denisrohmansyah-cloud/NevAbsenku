@@ -34,6 +34,7 @@
   let scrimEl=null;
   let renderedRole=null;
   let escapeBound=false;
+  let scrimBound=false;
 
   function getRole(){
     const app=document.getElementById("app");
@@ -77,7 +78,10 @@
         scrimEl.hidden=true;
         document.body.appendChild(scrimEl);
       }
-      scrimEl.addEventListener("click",closeSidebar,{once:false});
+      if(!scrimBound){
+        scrimEl.addEventListener("click",closeSidebar);
+        scrimBound=true;
+      }
     }
 
     if(!escapeBound){
