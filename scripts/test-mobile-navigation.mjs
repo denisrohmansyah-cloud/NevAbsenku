@@ -6,7 +6,7 @@ const nav=readFileSync(new URL("../responsive-navigation.js",import.meta.url),"u
 const css=readFileSync(new URL("../mobile-navigation.css",import.meta.url),"utf8");
 const evaluations=readFileSync(new URL("../staff-evaluation.js",import.meta.url),"utf8");
 
-assert.match(html,/href="mobile-navigation\.css"/,"Mobile navigation stylesheet must be loaded");
+assert.match(html,/href="mobile-navigation\.css(?:\?v=\d+)?"/,"Mobile navigation stylesheet must be loaded");
 assert.match(html,/src="responsive-navigation\.js\?v=\d+"/,"Mobile navigation script must be loaded by the app");
 assert.match(html,/aria-controls="sidebar"/,"Mobile menu trigger must reference the sidebar");
 assert.match(html,/aria-expanded="false"/,"Mobile menu trigger must expose expanded state");
