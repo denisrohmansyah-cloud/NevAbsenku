@@ -33,7 +33,9 @@
   let lastRole=null;
 
   function currentRole(){
-    return window.currentUser && window.currentUser.role;
+    const app=document.getElementById("app");
+    const role=app && app.dataset.role;
+    return role && NAV[role] ? role : null;
   }
 
   function activePageId(){
