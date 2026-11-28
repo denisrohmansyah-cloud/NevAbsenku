@@ -79,3 +79,8 @@ Menu Rekap Absensi tidak lagi tersedia untuk HRD. Manajemen Akun berada di bagia
 - Penilaian Saya difilter berdasarkan ID staf yang sedang login; ringkasan juga hanya memakai penilaian miliknya.
 - Kalender menampilkan tampilan bulanan, penanda titik merah untuk tanggal berkegiatan, dan detail kegiatan/status absensi saat tanggal dipilih.
 - Menu dan halaman Kegiatan statis dihapus. Pengelolaan sesi dan data kegiatan tetap tersedia melalui alur HRD/KOOR KP.
+
+
+## Pusat Dokumen
+
+Pusat Dokumen menyediakan dokumen aktif untuk HRD, STAF, dan KOOR KP. Hanya HRD yang dapat mengunggah, mengubah metadata, mengganti file, mengarsipkan, dan memulihkan dokumen. File disimpan privat di Google Drive dan metadata pada sheet `Documents`; akses file dilakukan melalui action Apps Script yang memeriksa sesi dan role. Batas upload saat ini 3 MiB per file. Setelah memperbarui `apps-script/Code.gs`, deploy versi baru Web App Apps Script; folder `NEV Absenku - Pusat Dokumen` dan sheet `Documents` dibuat otomatis saat dibutuhkan. Pastikan akun eksekusi Apps Script memiliki akses Drive/Spreadsheet.
