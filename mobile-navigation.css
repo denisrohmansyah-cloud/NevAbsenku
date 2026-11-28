@@ -1,26 +1,78 @@
-/* NEV Absenku — role-based mobile bottom navigation */
+/* NEV Absenku — role based mobile navigation and sidebar polish */
 #nevBottomNav{display:none}
+#nevSidebarScrim{display:block;position:fixed;inset:0;z-index:1190;border:0;padding:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#nevSidebarScrim[hidden]{display:none!important}
+
+/* Semantic menu buttons share the existing sidebar visual language. */
+#sidebarMenu .menu-item{
+  width:100%;min-height:44px;border:0;background:transparent;text-align:left;
+  font-family:inherit;cursor:pointer;transition:background .18s ease,color .18s ease;
+}
+#sidebarMenu .menu-item span{min-width:0;overflow-wrap:anywhere}
+#sidebarMenu .menu-item:focus-visible{outline:2px solid #f87171;outline-offset:2px}
+#sidebarMenu .menu-title{padding-top:17px;padding-bottom:9px}
+#sidebarMenu .menu-item.active{background:rgba(229,9,20,.18);border-left:3px solid #e50914;padding-left:11px}
+.sidebar-bottom{padding-bottom:max(15px,env(safe-area-inset-bottom))}
+.user-mini{min-width:0}
+.user-mini-info{overflow:hidden}
+
+/* Small role-specific refinements without changing the shared NEV identity. */
+#app[data-role="STAF"] #page-staf-dashboard .welcome{background:linear-gradient(125deg,#151515 0%,#292020 100%)}
+#app[data-role="HRD"] #page-hrd-dashboard .welcome{background:linear-gradient(125deg,#151515 0%,#252a35 100%)}
+#app[data-role="KOOR KP"] #page-koor-dashboard .welcome{background:linear-gradient(125deg,#151515 0%,#30251f 100%)}
+#app[data-role="STAF"] #page-staf-dashboard .stat-card,
+#app[data-role="HRD"] #page-hrd-dashboard .stat-card,
+#app[data-role="KOOR KP"] #page-koor-dashboard .stat-card{transition:transform .18s ease,box-shadow .18s ease}
+#app[data-role="STAF"] #page-staf-dashboard .stat-card:hover,
+#app[data-role="HRD"] #page-hrd-dashboard .stat-card:hover,
+#app[data-role="KOOR KP"] #page-koor-dashboard .stat-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,23,42,.08)}
+
 @media(max-width:800px){
   #nevBottomNav{
     position:fixed;left:0;right:0;bottom:0;z-index:1300;
     display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.97);backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);border-top:1px solid #e5e7eb;
-    box-shadow:0 -8px 24px rgba(0,0,0,.08);
+    gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    min-height:68px;background:rgba(255,255,255,.97);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid #e5e7eb;box-shadow:0 -8px 24px rgba(0,0,0,.08);
   }
   #nevBottomNav[hidden]{display:none!important}
   #nevBottomNav .nev-nav-item{
-    min-width:0;min-height:52px;border:0;background:transparent;
-    color:#777;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:4px;border-radius:12px;padding:5px 2px;
-    font:600 10px/1.2 Inter,Arial,sans-serif;cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
+    min-width:0;min-height:52px;border:0;background:transparent;color:#777;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:5px;border-radius:12px;padding:6px 2px;
+    font:650 10px/1.2 Inter,Arial,sans-serif;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
   #nevBottomNav .nev-nav-item i{font-size:18px;line-height:1}
+  #nevBottomNav .nev-nav-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #nevBottomNav .nev-nav-item.is-active{color:#e50914;background:rgba(229,9,20,.075)}
   #nevBottomNav .nev-nav-item:focus-visible{outline:2px solid #e50914;outline-offset:-2px}
-  body.nev-mobile-nav-active .content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-  body.nev-mobile-nav-active .toast-container{bottom:calc(78px + env(safe-area-inset-bottom))}
+  #nevBottomNav .nev-nav-item:active{background:rgba(229,9,20,.12)}
+  body.nev-mobile-nav-active .content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.nev-mobile-nav-active .toast-container{bottom:calc(82px + env(safe-area-inset-bottom))}
+  body.nev-sidebar-open{overscroll-behavior:none}
+  body.nev-sidebar-open .sidebar{z-index:1200;width:min(300px,86vw);padding-bottom:env(safe-area-inset-bottom)}
+  body.nev-sidebar-open .sidebar-menu{padding-top:12px;padding-bottom:18px}
+  #sidebar .menu-item{min-height:46px}
+  #sidebar .menu-title{font-size:10px;letter-spacing:1.15px}
+  .mobile-menu[aria-expanded="true"]{color:#e50914;background:rgba(229,9,20,.08)}
+  .main{min-width:0}
 }
-@media(min-width:801px){#nevBottomNav{display:none!important}}
+
+@media(max-width:550px){
+  #nevBottomNav{gap:1px;padding-left:5px;padding-right:5px}
+  #nevBottomNav .nev-nav-item{font-size:9px;border-radius:10px}
+  #nevBottomNav .nev-nav-item i{font-size:17px}
+  body.nev-mobile-nav-active .content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+
+@media(min-width:801px){
+  #nevBottomNav{display:none!important}
+  #nevSidebarScrim{display:none!important}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #sidebarMenu .menu-item,#nevBottomNav .nev-nav-item,
+  #app[data-role] .stat-card{transition:none!important}
+}
