@@ -113,4 +113,11 @@ assert.match(backend,/case "saveProfilePhoto"/,"Backend must expose profile phot
 assert.match(backend,/case "changeOwnPassword"/,"Backend must expose verified password change");
 assert.match(backend,/user\.password!==hashPassword_\(current\)/,"Backend must verify the current password");
 
+
+const staffProfileMarkup=html.slice(html.indexOf('id="page-staf-profile"'),html.indexOf('id="page-settings"'));
+assert.match(staffProfileMarkup,/id="staffProfileEditToggle"[^>]*aria-expanded="false"/,"Profile must open in read-only mode with Edit Profile button");
+assert.match(staffProfileMarkup,/id="staffProfileEditPanel"[^>]*hidden/,"Photo controls must be hidden until Edit Profile is pressed");
+assert.match(staffProfileMarkup,/id="staffProfileSecurityCard"[^>]*hidden/,"Password form must be hidden until Edit Profile is pressed");
+assert.match(staffMobile,/staffToggleProfileEdit/,"Staff mobile must provide an Edit Profile toggle");
+
 console.log("Responsive navigation and layout checks passed for "+rolesChecked+" roles.");

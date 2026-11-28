@@ -1406,7 +1406,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=5">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=3">
+  <link rel="stylesheet" href="staff-mobile.css?v=4">
     <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
@@ -3775,13 +3775,19 @@ APP
             <section id="page-staf-profile" class="page">
                 <div class="staff-profile-layout">
                     <section class="section-card staff-profile-card">
-                        <div class="staff-profile-heading"><div><h3>Profil Staf</h3><p>Kelola foto dan informasi akun Anda</p></div></div>
+                        <div class="staff-profile-heading"><div><h3>Profil Staf</h3><p>Informasi akun Anda</p></div></div>
                         <div class="staff-profile-identity"><div class="staff-profile-avatar" id="staffProfileAvatar">S</div><div class="staff-profile-identity-text"><strong id="staffProfileName">Staf</strong><span id="staffProfileMeta">STAF</span></div></div>
+                        <div class="staff-profile-edit-trigger">
+                            <button type="button" class="btn btn-primary" id="staffProfileEditToggle" aria-expanded="false" aria-controls="staffProfileEditPanel" onclick="staffToggleProfileEdit()"><i class="fa-solid fa-pen-to-square"></i> Edit Profil</button>
+                        </div>
+                        <div id="staffProfileEditPanel" class="staff-profile-edit-panel" hidden>
                         <div class="staff-profile-photo-actions">
                             <label class="btn btn-outline" for="staffProfilePhotoInput"><i class="fa-solid fa-camera"></i> Ganti Foto Profil</label>
                             <input id="staffProfilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="staffHandleProfilePhoto(event)">
                             <button type="button" class="btn btn-secondary" id="staffProfileRemovePhoto" onclick="staffRemoveProfilePhoto()" hidden>Hapus Foto</button>
                             <small>JPG, PNG, atau WEBP · Maksimal 5 MB sebelum kompresi</small>
+                        </div>
+                            <p class="staff-profile-edit-note">Perubahan foto disimpan setelah Anda memilih foto. Password dapat diperbarui melalui bagian keamanan akun.</p>
                         </div>
                         <div class="staff-profile-info">
                             <div><span>Nama</span><strong id="staffProfileInfoName">-</strong></div>
@@ -3790,7 +3796,7 @@ APP
                             <div><span>Divisi</span><strong id="staffProfileDivision">-</strong></div>
                         </div>
                     </section>
-                    <section class="section-card staff-profile-card">
+                    <section class="section-card staff-profile-card staff-profile-security-card" id="staffProfileSecurityCard" hidden>
                         <div class="staff-profile-heading"><div><h3>Keamanan Akun</h3><p>Perbarui password untuk menjaga akun tetap aman</p></div><span class="staff-profile-security-icon"><i class="fa-solid fa-shield-halved"></i></span></div>
                         <form id="staffChangePasswordForm" onsubmit="staffChangePassword(event)">
                             <div class="form-group"><label for="staffCurrentPassword">Password Saat Ini</label><input id="staffCurrentPassword" class="form-control" type="password" autocomplete="current-password" required></div>
@@ -8195,7 +8201,7 @@ function consumePendingAttendance(){
 <script src="staff-evaluation.js?v=4"></script>
 <script src="priority-suite.js?v=1"></script>
 <script src="documents.js?v=1"></script>
-<script src="staff-mobile.js?v=3"></script>
+<script src="staff-mobile.js?v=4"></script>
 
 </body>
 </html>
