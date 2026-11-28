@@ -27,7 +27,8 @@ const FALLBACK_FOLDER_NAMES = {
   selfie: "NEV Absenku - Foto Selfie",
   permit: "NEV Absenku - Bukti Izin Sakit",
   presensi: "NEV Absenku - Foto Presensi",
-  documents: "NEV Absenku - Pusat Dokumen"
+  documents: "NEV Absenku - Pusat Dokumen",
+  profile: "NEV Absenku - Foto Profil Staf"
 };
 
 const CODE_VERSION = "secure-v5.5-security-hardening";
@@ -42,6 +43,7 @@ const SHEET_WARNINGS = "Warnings";
 const SHEET_AUDIT_LOG = "AuditLog";
 const SHEET_EVALUATIONS = "StaffEvaluations";
 const SHEET_CORRECTIONS = "AttendanceCorrections";
+const SHEET_PROFILE_PHOTOS = "ProfilePhotos";
 
 const HEADERS = {
   Users: ["id", "name", "username", "password", "role", "division"],
@@ -60,7 +62,8 @@ const HEADERS = {
   Warnings: ["id", "number", "level", "targetId", "targetName", "targetUsername", "targetRole",
              "targetDivision", "reason", "action", "validUntil", "issuedBy", "issuedByName",
              "issuedAt", "readAt"],
-  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"]
+  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"],
+  ProfilePhotos: ["userId","photo","updatedAt"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
