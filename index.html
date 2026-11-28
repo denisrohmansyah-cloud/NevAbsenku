@@ -4523,6 +4523,7 @@ function logout(){
     localStorage.removeItem("nev_auth_token");
     localStorage.removeItem("nev_last_page");
     document.getElementById("app").classList.add("hidden");
+    delete document.getElementById("app").dataset.role;
     document.getElementById("loginScreen").classList.remove("hidden");
     document.getElementById("loginUsername").value="";
     document.getElementById("loginPassword").value="";
@@ -4701,6 +4702,8 @@ USER UI
 
 function updateUserUI(){
     const name=currentUser.name;
+    const app=document.getElementById("app");
+    if(app) app.dataset.role=currentUser.role;
     document.getElementById("sidebarName").textContent=name;
     document.getElementById("sidebarRole").textContent=currentUser.role;
     document.getElementById("sidebarAvatar").textContent=name.charAt(0).toUpperCase();
