@@ -1683,6 +1683,8 @@ APP
         <button type="button" class="staff-mobile-feature" onclick="showPage('staf-permit')"><span class="feature-icon feature-red"><i class="fa-solid fa-briefcase-medical"></i></span><b>Izin / Sakit</b></button>
         <button type="button" class="staff-mobile-feature" onclick="showPage('my-warning')"><span class="feature-icon feature-orange"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Surat Peringatan</b></button>
         <button type="button" class="staff-mobile-feature staff-mobile-feature-pending" disabled aria-disabled="true" title="Aspirasi akan diimplementasikan pada tahap berikutnya"><span class="feature-icon feature-blue"><i class="fa-regular fa-comment-dots"></i></span><b>Aspirasi</b><small>Tahap berikutnya</small></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('staff-evaluation')"><span class="feature-icon feature-purple"><i class="fa-solid fa-star"></i></span><b>Penilaian Saya</b></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('settings')"><span class="feature-icon feature-slate"><i class="fa-solid fa-user-gear"></i></span><b>Pengaturan</b></button>
         
       </div>
     </section>
@@ -4769,7 +4771,8 @@ function showPage(page){
         "koor-qr":"Buat QR Ngoprek",
         "koor-attendance":"Absensi Ngoprek",
         "koor-permit":"Persetujuan Izin/Sakit",
-        "settings":"Pengaturan"
+        "settings":"Pengaturan",
+        "staf-profile":"Profil Staf"
     };
 
     document.getElementById("pageTitle").textContent=titles[page] || "NEV Absenku";
