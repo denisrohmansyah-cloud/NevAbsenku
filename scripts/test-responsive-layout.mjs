@@ -143,17 +143,25 @@ try{
         assert.ok(floatingLayers.badgeBottom<=floatingLayers.navTop+1,viewport.width+"px "+entry.role+" cloud sync badge must not overlap bottom navigation");
         assert.ok(floatingLayers.badgeZ<floatingLayers.navZ,viewport.width+"px "+entry.role+" cloud sync badge must not intercept nav taps");
 
-        await mobileNav.locator('[data-action="more"]').click();
-        assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),viewport.width+"px "+entry.role+" More must open sidebar");
-        assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),false,viewport.width+"px "+entry.role+" drawer scrim must appear");
-        await page.keyboard.press("Escape");
-        assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" Escape must close sidebar");
+        if(entry.role==="STAF"){
+          const profileTab=mobileNav.locator('[data-page="staf-profile"]');
+          assert.equal(await profileTab.count(),1,"STAF must have a Profile footer tab");
+          assert.equal(await mobileNav.locator('[data-action="more"]').count(),0,"STAF must not have a More footer tab");
+          await profileTab.click();
+          assert.equal(await page.locator(".page.active").getAttribute("id"),"page-staf-profile","STAF Profile footer must open profile page");
+        }else{
+          await mobileNav.locator('[data-action="more"]').click();
+          assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),viewport.width+"px "+entry.role+" More must open sidebar");
+          assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),false,viewport.width+"px "+entry.role+" drawer scrim must appear");
+          await page.keyboard.press("Escape");
+          assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" Escape must close sidebar");
 
-        await mobileNav.locator('[data-action="more"]').click();
-        await page.locator('#sidebarMenu .menu-item[data-page="settings"]').click();
-        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-settings",viewport.width+"px "+entry.role+" secondary menu must navigate");
-        assert.equal(await mobileNav.locator('[data-action="more"]').getAttribute("aria-current"),"page",viewport.width+"px "+entry.role+" More must be active on secondary pages");
-        assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" navigation must close the drawer");
+          await mobileNav.locator('[data-action="more"]').click();
+          await page.locator('#sidebarMenu .menu-item[data-page="settings"]').click();
+          assert.equal(await page.locator(".page.active").getAttribute("id"),"page-settings",viewport.width+"px "+entry.role+" secondary menu must navigate");
+          assert.equal(await mobileNav.locator('[data-action="more"]').getAttribute("aria-current"),"page",viewport.width+"px "+entry.role+" More must be active on secondary pages");
+          assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" navigation must close the drawer");
+        }
 
         await mobileNav.locator('[data-page="'+entry.direct+'"]').click();
         assert.equal(await page.locator(".page.active").getAttribute("id"),"page-"+entry.direct,viewport.width+"px "+entry.role+" primary route must navigate");

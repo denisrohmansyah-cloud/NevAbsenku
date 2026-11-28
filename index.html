@@ -1406,7 +1406,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=5">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=1">
+  <link rel="stylesheet" href="staff-mobile.css?v=2">
     <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
@@ -1683,6 +1683,8 @@ APP
         <button type="button" class="staff-mobile-feature" onclick="showPage('staf-permit')"><span class="feature-icon feature-red"><i class="fa-solid fa-briefcase-medical"></i></span><b>Izin / Sakit</b></button>
         <button type="button" class="staff-mobile-feature" onclick="showPage('my-warning')"><span class="feature-icon feature-orange"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Surat Peringatan</b></button>
         <button type="button" class="staff-mobile-feature staff-mobile-feature-pending" disabled aria-disabled="true" title="Aspirasi akan diimplementasikan pada tahap berikutnya"><span class="feature-icon feature-blue"><i class="fa-regular fa-comment-dots"></i></span><b>Aspirasi</b><small>Tahap berikutnya</small></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('staff-evaluation')"><span class="feature-icon feature-purple"><i class="fa-solid fa-star"></i></span><b>Penilaian Saya</b></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('settings')"><span class="feature-icon feature-slate"><i class="fa-solid fa-user-gear"></i></span><b>Pengaturan</b></button>
         
       </div>
     </section>
@@ -3771,6 +3773,36 @@ APP
                 </div>
             </section>
 
+            <section id="page-staf-profile" class="page">
+                <div class="staff-profile-layout">
+                    <section class="section-card staff-profile-card">
+                        <div class="staff-profile-heading"><div><h3>Profil Staf</h3><p>Kelola foto dan informasi akun Anda</p></div></div>
+                        <div class="staff-profile-identity"><div class="staff-profile-avatar" id="staffProfileAvatar">S</div><div class="staff-profile-identity-text"><strong id="staffProfileName">Staf</strong><span id="staffProfileMeta">STAF</span></div></div>
+                        <div class="staff-profile-photo-actions">
+                            <label class="btn btn-outline" for="staffProfilePhotoInput"><i class="fa-solid fa-camera"></i> Ganti Foto Profil</label>
+                            <input id="staffProfilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="staffHandleProfilePhoto(event)">
+                            <button type="button" class="btn btn-secondary" id="staffProfileRemovePhoto" onclick="staffRemoveProfilePhoto()" hidden>Hapus Foto</button>
+                            <small>JPG, PNG, atau WEBP · Maksimal 5 MB sebelum kompresi</small>
+                        </div>
+                        <div class="staff-profile-info">
+                            <div><span>Nama</span><strong id="staffProfileInfoName">-</strong></div>
+                            <div><span>Username / NIM</span><strong id="staffProfileUsername">-</strong></div>
+                            <div><span>Role</span><strong id="staffProfileRole">STAF</strong></div>
+                            <div><span>Divisi</span><strong id="staffProfileDivision">-</strong></div>
+                        </div>
+                    </section>
+                    <section class="section-card staff-profile-card">
+                        <div class="staff-profile-heading"><div><h3>Keamanan Akun</h3><p>Perbarui password untuk menjaga akun tetap aman</p></div><span class="staff-profile-security-icon"><i class="fa-solid fa-shield-halved"></i></span></div>
+                        <form id="staffChangePasswordForm" onsubmit="staffChangePassword(event)">
+                            <div class="form-group"><label for="staffCurrentPassword">Password Saat Ini</label><input id="staffCurrentPassword" class="form-control" type="password" autocomplete="current-password" required></div>
+                            <div class="form-group"><label for="staffNewPassword">Password Baru</label><input id="staffNewPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" required><small>Minimal 8 karakter, wajib mengandung huruf dan angka.</small></div>
+                            <div class="form-group"><label for="staffConfirmPassword">Konfirmasi Password Baru</label><input id="staffConfirmPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" required></div>
+                            <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-lock"></i> Ubah Password</button>
+                        </form>
+                    </section>
+                </div>
+            </section>
+
             <section id="page-settings" class="page">
 
                 <div class="settings-grid">
@@ -4625,6 +4657,7 @@ function buildSidebar(){
         html+=menuTitle("DOKUMEN");
         html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuTitle("AKUN");
+        html+=menuItem("staf-profile","fa-user","Profil Saya");
         html+=menuItem("settings","fa-user-gear","Pengaturan");
     }
 
@@ -4693,7 +4726,7 @@ function showPage(page){
     if(!currentUser) return;
 
     const allowed = {
-        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staff-evaluation", "documents", "settings"],
+        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staff-evaluation", "documents", "staf-profile", "settings"],
         "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-warning", "hrd-location", "users", "staff-evaluation", "documents", "settings"],
         "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "documents", "settings"]
     };
@@ -4732,12 +4765,14 @@ function showPage(page){
         "users":"Manajemen Akun",
         "staff-evaluation":"Penilaian Staf",
         "documents":"Pusat Dokumen",
+        "staf-profile":"Profil Staf",
         
         "koor-dashboard":"Dashboard Koor KP",
         "koor-qr":"Buat QR Ngoprek",
         "koor-attendance":"Absensi Ngoprek",
         "koor-permit":"Persetujuan Izin/Sakit",
-        "settings":"Pengaturan"
+        "settings":"Pengaturan",
+        "staf-profile":"Profil Staf"
     };
 
     document.getElementById("pageTitle").textContent=titles[page] || "NEV Absenku";
@@ -4774,6 +4809,7 @@ function showPage(page){
     }
     if(page==="koor-permit") renderPermitApproval("koor");
     if(page==="documents" && typeof loadDocuments==="function") loadDocuments();
+    if(page==="staf-profile" && typeof staffRenderProfile==="function") staffRenderProfile();
     if(page==="settings") renderSettings();
 }
 
@@ -4787,6 +4823,7 @@ function updateUserUI(){
     const app=document.getElementById("app");
     if(app) app.dataset.role=currentUser.role;
     if(typeof window.nevNavigationSync==="function") window.nevNavigationSync();
+    if(currentUser.role==="STAF" && typeof window.staffLoadProfilePhoto==="function") window.staffLoadProfilePhoto();
     document.getElementById("sidebarName").textContent=name;
     document.getElementById("sidebarRole").textContent=currentUser.role;
     document.getElementById("sidebarAvatar").textContent=name.charAt(0).toUpperCase();
@@ -8146,7 +8183,7 @@ function consumePendingAttendance(){
 </script>
 
 <!-- Navigasi mobile berdasarkan role; hanya memanggil rute yang lolos validasi showPage(). -->
-<script src="responsive-navigation.js?v=6"></script>
+<script src="responsive-navigation.js?v=7"></script>
 
 <!-- File tambahan: fitur lokasi (geofencing) & selfie capture -->
 <script src="geo-selfie.js"></script>
@@ -8160,7 +8197,7 @@ function consumePendingAttendance(){
 <script src="staff-evaluation.js?v=4"></script>
 <script src="priority-suite.js?v=1"></script>
 <script src="documents.js?v=1"></script>
-<script src="staff-mobile.js?v=1"></script>
+<script src="staff-mobile.js?v=2"></script>
 
 </body>
 </html>
