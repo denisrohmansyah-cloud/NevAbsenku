@@ -71,7 +71,7 @@ body.staff-more-open{overflow:hidden}
 
 /* STAF profile page */
 @media(max-width:800px){
- #app[data-role="STAF"] .staff-profile-layout{display:grid;grid-template-columns:1fr;gap:14px}
+ #app[data-role="STAF"] .staff-profile-layout{display:grid;grid-template-columns:1fr;gap:22px}
  #app[data-role="STAF"] .staff-profile-card{padding:18px;border-radius:22px}
  #app[data-role="STAF"] .staff-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
  #app[data-role="STAF"] .staff-profile-heading h3{margin:0;font-size:18px;color:#171923}
@@ -118,7 +118,7 @@ body.staff-more-open{overflow:hidden}
 @media(min-width:801px){.staff-more-overlay{display:none!important}}
 
 @media(max-width:800px){
- #app[data-role="STAF"] .staff-profile-edit-trigger{margin:18px 0 0}
+ #app[data-role="STAF"] .staff-profile-edit-trigger{margin:18px 0 18px}
  #app[data-role="STAF"] .staff-profile-edit-trigger .btn{width:100%;min-height:48px;border-radius:14px;font-weight:750}
  #app[data-role="STAF"] .staff-profile-edit-panel{margin-top:16px;padding:15px;border:1px solid #f0d6dc;border-radius:16px;background:#fffafb}
  #app[data-role="STAF"] .staff-profile-edit-note{margin:12px 0 0;color:#818b99;font-size:11px;line-height:1.5}
