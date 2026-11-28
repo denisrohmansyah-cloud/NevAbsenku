@@ -58,38 +58,60 @@ try{
     const page=await context.newPage();
     const pageErrors=[];
     page.on("pageerror",error=>pageErrors.push(error.message));
+    let mockUser=null;
     await page.route("**/*",route=>{
       const url=new URL(route.request().url());
       if(url.origin===baseUrl)return route.continue();
       if(url.hostname==="script.google.com"){
-        return route.fulfill({
-          status:200,
-          contentType:"application/json",
-          headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS"},
-          body:JSON.stringify({ok:true,version:"responsive-qa"})
-        });
+        const request=route.request();
+        if(request.method()==="GET"){
+          return route.fulfill({
+            status:200,contentType:"application/json",
+            headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS"},
+            body:JSON.stringify({ok:true,version:"responsive-qa"})
+          });
+        }
+        let payload={};
+        try{payload=JSON.parse(request.postData()||"{}")}catch(e){}
+        if(payload.action==="login"){
+          const data=payload.data||{};
+          if(data.username!=="qa" || data.password!=="qa"){
+            return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:false,error:"Kredensial QA tidak valid."})});
+          }
+          mockUser={id:"RESPONSIVE-QA-"+String(data.role||"").replace(/\s/g,"-"),username:"qa",name:"Responsive QA",role:data.role,division:"Network"};
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,user:mockUser,authToken:"QA-SESSION-"+data.role.replace(/\s/g,"-")})});
+        }
+        if(payload.action==="getAll"){
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({
+            ok:true,version:"responsive-qa",users:mockUser?[mockUser]:[],sessions:[],attendance:[],permits:[],warnings:[],
+            settings:{officeLat:null,officeLng:null,radius:100,geofenceEnabled:false}
+          })});
+        }
+        return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true})});
       }
       return route.abort();
     });
 
     await page.goto(baseUrl+"/index.html",{waitUntil:"domcontentloaded"});
-    await page.waitForFunction(()=>typeof window.showPage==="function" && typeof window.buildSidebar==="function");
+    await page.waitForFunction(()=>typeof window.login==="function" && typeof window.showPage==="function");
     await page.waitForTimeout(80);
     const isMobile=viewport.width<=800;
 
-    for(const entry of roles){
-      await page.evaluate(({role,home})=>{
-        currentUser={id:"RESPONSIVE-QA-"+role.replace(/\s/g,"-"),username:"qa",name:"Responsive QA",role,division:"Network"};
-        localStorage.setItem("nev_current_user",JSON.stringify(currentUser));
-        document.getElementById("loginScreen").classList.add("hidden");
-        document.getElementById("app").classList.remove("hidden");
-        buildSidebar();
-        updateUserUI();
-        showPage(home);
-        window.NEVNotifications?.refresh();
-      },entry);
+    // Confirm a failed login stays on the login screen; no production credentials are used.
+    await page.locator("#loginUsername").fill("invalid");
+    await page.locator("#loginPassword").fill("invalid");
+    await page.locator("#loginSubmitBtn").click();
+    await page.waitForFunction(()=>!document.getElementById("loginSubmitBtn").disabled);
+    assert.equal(await page.locator("#app").evaluate(el=>el.classList.contains("hidden")),true,viewport.width+"px invalid login must not open the app");
 
-      await page.waitForFunction(role=>document.getElementById("app")?.dataset.role===role,entry.role);
+    for(const entry of roles){
+      await page.locator("#loginUsername").fill("qa");
+      await page.locator("#loginPassword").fill("qa");
+      const roleIndex={"STAF":0,"HRD":1,"KOOR KP":2}[entry.role];
+      await page.locator(".role-btn").nth(roleIndex).click();
+      await page.locator("#loginSubmitBtn").click();
+      await page.waitForFunction(role=>document.getElementById("app")?.dataset.role===role&&!document.getElementById("app").classList.contains("hidden"),entry.role,{timeout:10000});
+      await page.evaluate(()=>window.NEVNotifications?.refresh());
       const active=await page.locator(".page.active").getAttribute("id");
       assert.equal(active,"page-"+entry.home,viewport.width+"px "+entry.role+" should open its own dashboard");
 
@@ -127,6 +149,13 @@ try{
         await mobileNav.locator('[data-page="'+entry.direct+'"]').click();
         assert.equal(await page.locator(".page.active").getAttribute("id"),"page-"+entry.direct,viewport.width+"px "+entry.role+" primary route must navigate");
         assert.equal(await mobileNav.locator('[data-page="'+entry.direct+'"]').getAttribute("aria-current"),"page");
+
+        const notifToggle=page.locator("#nevNotifToggle");
+        assert.equal(await notifToggle.count(),1,viewport.width+"px "+entry.role+" notification bell should mount");
+        await notifToggle.click();
+        assert.equal(await page.locator("#nevNotifPanel").evaluate(el=>el.hidden),false,viewport.width+"px "+entry.role+" notification panel should open");
+        await notifToggle.click();
+        assert.equal(await page.locator("#nevNotifPanel").evaluate(el=>el.hidden),true,viewport.width+"px "+entry.role+" notification panel should close");
       }else{
         assert.equal(navState.hidden,true,viewport.width+"px "+entry.role+" bottom nav must be hidden on desktop");
         assert.equal(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).position),"fixed",viewport.width+"px "+entry.role+" desktop sidebar must remain fixed");
