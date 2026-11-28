@@ -1560,7 +1560,9 @@ function uploadDocument_(actor,data){
   const title=str_(data.title,180),description=multiline_(data.description,1000)||"",category=String(data.category||"");
   if(!title) throw new Error("Judul dokumen wajib diisi.");
   if(DOCUMENT_CATEGORIES_.indexOf(category)<0) throw new Error("Kategori dokumen tidak valid.");
-  const file=documentFile_(data),now=new Date().toISOString(),id=newId_("DOC");
+  const file=documentFile_(data);
+  return withLock_(()=>{
+  const now=new Date().toISOString(),id=newId_("DOC");
   let driveFile=null;
   try{
     driveFile=saveDocumentFile_(file);
@@ -1572,6 +1574,7 @@ function uploadDocument_(actor,data){
     auditEvent_(actor,"DOCUMENT_UPLOAD","document",id,"Unggah dokumen: "+title);
     return {ok:true,document:documentMeta_(row)};
   }catch(err){if(driveFile){try{driveFile.setTrashed(true);}catch(cleanup){}}throw err;}
+  });
 }
 function updateDocument_(actor,data){
   documentActor_(actor,true);
