@@ -133,6 +133,15 @@ try{
           const r=el.getBoundingClientRect();return {width:r.width,height:r.height};
         }));
         assert.ok(touchSizes.every(x=>x.width>=48&&x.height>=44),viewport.width+"px "+entry.role+" touch targets should be comfortable");
+        const cloudBadge=page.locator("#cloudBadge");
+        await cloudBadge.waitFor({state:"visible",timeout:5000});
+        const floatingLayers=await page.evaluate(()=>{
+          const badge=document.getElementById("cloudBadge"),nav=document.getElementById("nevBottomNav");
+          const b=badge.getBoundingClientRect(),n=nav.getBoundingClientRect();
+          return {badgeBottom:b.bottom,navTop:n.top,badgeZ:Number(getComputedStyle(badge).zIndex),navZ:Number(getComputedStyle(nav).zIndex)};
+        });
+        assert.ok(floatingLayers.badgeBottom<=floatingLayers.navTop+1,viewport.width+"px "+entry.role+" cloud sync badge must not overlap bottom navigation");
+        assert.ok(floatingLayers.badgeZ<floatingLayers.navZ,viewport.width+"px "+entry.role+" cloud sync badge must not intercept nav taps");
 
         await mobileNav.locator('[data-action="more"]').click();
         assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),viewport.width+"px "+entry.role+" More must open sidebar");
