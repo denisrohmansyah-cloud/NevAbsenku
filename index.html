@@ -1403,7 +1403,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 #staffCalendar .staff-cal-empty{padding:18px;border-radius:10px;background:#f9fafb;color:#6b7280;text-align:center}
 @media(max-width:640px){#staffCalendar .staff-cal-shell{padding:12px}#staffCalendar .staff-cal-grid{gap:4px}#staffCalendar .staff-cal-day{min-height:48px;padding:8px 2px;font-size:13px}#staffCalendar .staff-cal-weekday{font-size:11px}#staffCalendar .staff-cal-toolbar{gap:6px}#staffCalendar .staff-cal-toolbar h4{min-width:0;flex:1;font-size:15px}#staffCalendar .staff-cal-event{align-items:flex-start;flex-direction:column}}
 </style>
-</head>
+  <link rel="stylesheet" href="mobile-navigation.css">\n</head>
 
 <body>
 
@@ -5480,7 +5480,7 @@ function printQR(type,button){return withQRButtonLoading(button,"Menyiapkan ceta
             <p>${escapeHTML(session.date)} • ${escapeHTML(session.start)} - ${escapeHTML(session.end)}</p>
             <img src="${image}">
             <p>Scan QR menggunakan aplikasi NEV Absenku.</p>
-        </body></html>
+          <script src="responsive-navigation.js"></script>\n</body></html>
     `);
     printWindow.document.close();
     printWindow.focus();

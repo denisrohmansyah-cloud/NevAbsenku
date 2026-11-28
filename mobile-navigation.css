@@ -1,0 +1,26 @@
+/* NEV Absenku — role-based mobile bottom navigation */
+#nevBottomNav{display:none}
+@media(max-width:800px){
+  #nevBottomNav{
+    position:fixed;left:0;right:0;bottom:0;z-index:1300;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.97);backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);border-top:1px solid #e5e7eb;
+    box-shadow:0 -8px 24px rgba(0,0,0,.08);
+  }
+  #nevBottomNav[hidden]{display:none!important}
+  #nevBottomNav .nev-nav-item{
+    min-width:0;min-height:52px;border:0;background:transparent;
+    color:#777;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:4px;border-radius:12px;padding:5px 2px;
+    font:600 10px/1.2 Inter,Arial,sans-serif;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #nevBottomNav .nev-nav-item i{font-size:18px;line-height:1}
+  #nevBottomNav .nev-nav-item.is-active{color:#e50914;background:rgba(229,9,20,.075)}
+  #nevBottomNav .nev-nav-item:focus-visible{outline:2px solid #e50914;outline-offset:-2px}
+  body.nev-mobile-nav-active .content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  body.nev-mobile-nav-active .toast-container{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(min-width:801px){#nevBottomNav{display:none!important}}
