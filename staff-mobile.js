@@ -34,6 +34,7 @@
   }).join("");
  };
  let profilePhotoDataUrl="";
+ let profilePhotoOwner="";
  function setProfileAvatar(dataUrl){
   profilePhotoDataUrl=dataUrl||"";
   ["staffProfileAvatar","staffMobileAvatar"].forEach(id=>{
@@ -66,13 +67,15 @@
   if($( "staffProfileRole" ))$( "staffProfileRole" ).textContent=currentUser.role;
   if($( "staffProfileDivision" ))$( "staffProfileDivision" ).textContent=currentUser.division||"-";
   if($( "staffProfileMeta" ))$( "staffProfileMeta" ).textContent=(currentUser.username||"-")+" · "+(currentUser.division||"STAF");
-  setProfileAvatar(profilePhotoDataUrl);
+  if(profilePhotoOwner!==currentUser.id)setProfileAvatar("");
   window.staffLoadProfilePhoto();
  };
  window.staffLoadProfilePhoto=async function(){
   if(!currentUser||currentUser.role!=="STAF")return;
-  try{const result=await cloudPost("getProfilePhoto",{},1);setProfileAvatar(result.photo||"");}
-  catch(err){console.warn("Foto profil tidak dapat dimuat:",err);}
+  if(profilePhotoOwner===currentUser.id)return;
+  const owner=currentUser.id;profilePhotoOwner=owner;setProfileAvatar("");
+  try{const result=await cloudPost("getProfilePhoto",{},1);if(currentUser&&currentUser.id===owner)setProfileAvatar(result.photo||"");}
+  catch(err){if(profilePhotoOwner===owner)profilePhotoOwner="";console.warn("Foto profil tidak dapat dimuat:",err);}
  };
  window.staffHandleProfilePhoto=async function(event){
   const file=event?.target?.files?.[0];if(!file)return;
@@ -80,7 +83,7 @@
   if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast("Pilih foto JPG, PNG, atau WEBP.","error");return;}
   if(file.size>5*1024*1024){toast("Ukuran foto maksimal 5 MB.","error");return;}
   try{const photo=await readImageFile(file);const result=await cloudPost("saveProfilePhoto",{photo},1);
-   if(result&&result.ok){setProfileAvatar(photo);toast("Foto profil berhasil diperbarui.","success");}
+   if(result&&result.ok){profilePhotoOwner=currentUser.id;setProfileAvatar(photo);toast("Foto profil berhasil diperbarui.","success");}
   }catch(err){toast("Gagal menyimpan foto profil: "+friendlyCloudError(err),"error");}
  };
  window.staffRemoveProfilePhoto=async function(){
