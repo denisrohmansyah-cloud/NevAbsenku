@@ -77,6 +77,8 @@
   .modal-body{overflow:visible}
   .modal-footer{position:sticky;bottom:0;background:inherit;gap:8px;flex-wrap:wrap}
   .modal-footer .btn{flex:1 1 120px}
+  /* Badge sync memiliki inline z-index 9999; pindahkan di atas bottom nav dan turunkan stacking agar tidak menangkap tap. */
+  #cloudBadge{bottom:calc(82px + env(safe-area-inset-bottom))!important;right:10px!important;left:auto!important;z-index:800!important;max-width:calc(100vw - 20px);font-size:10px!important;padding:7px 10px!important}
   .toast-container{z-index:2000;left:10px;right:10px;bottom:calc(82px + env(safe-area-inset-bottom))}
   .toast{width:100%;min-width:0;overflow-wrap:anywhere}
   .office-map{height:min(52dvh,340px)}
