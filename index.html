@@ -4635,6 +4635,7 @@ function showPage(page){
     document.getElementById("pageTitle").textContent=titles[page] || "NEV Absenku";
     document.getElementById("pageSubtitle").textContent=currentUser.role+" • NEV Absenku";
     document.getElementById("sidebar").classList.remove("open");
+    if(typeof window.nevUpdateMobileNavigation==="function") window.nevUpdateMobileNavigation();
 
     if(page==="staf-dashboard") renderStafDashboard();
     if(page==="staf-history") renderStafHistory();
@@ -7922,8 +7923,14 @@ function toggleDivision(type){
     }
 }
 
-function toggleSidebar(){
-    document.getElementById("sidebar").classList.toggle("open");
+function toggleSidebar(force){
+    const sidebar=document.getElementById("sidebar");
+    if(!sidebar) return;
+    const shouldOpen=typeof force==="boolean" ? force : !sidebar.classList.contains("open");
+    sidebar.classList.toggle("open",shouldOpen);
+    const trigger=document.querySelector(".mobile-menu");
+    if(trigger) trigger.setAttribute("aria-expanded",String(shouldOpen));
+    document.body.classList.toggle("nev-sidebar-open",shouldOpen);
 }
 
 function updateCurrentDate(){
