@@ -83,7 +83,7 @@
     const page = activePageId();
     navEl.querySelectorAll(".nev-nav-item").forEach(button=>{
       const active = !!button.dataset.page && button.dataset.page === page;
-      button.classList.toggle("is-active",active);
+      if(button.classList.contains("is-active") !== active) button.classList.toggle("is-active",active);
       if(active) button.setAttribute("aria-current","page");
       else button.removeAttribute("aria-current");
     });
