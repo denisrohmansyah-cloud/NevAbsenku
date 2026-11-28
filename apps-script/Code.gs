@@ -27,7 +27,8 @@ const FALLBACK_FOLDER_NAMES = {
   selfie: "NEV Absenku - Foto Selfie",
   permit: "NEV Absenku - Bukti Izin Sakit",
   presensi: "NEV Absenku - Foto Presensi",
-  documents: "NEV Absenku - Pusat Dokumen"
+  documents: "NEV Absenku - Pusat Dokumen",
+  profile: "NEV Absenku - Foto Profil Staf"
 };
 
 const CODE_VERSION = "secure-v5.5-security-hardening";
@@ -42,6 +43,7 @@ const SHEET_WARNINGS = "Warnings";
 const SHEET_AUDIT_LOG = "AuditLog";
 const SHEET_EVALUATIONS = "StaffEvaluations";
 const SHEET_CORRECTIONS = "AttendanceCorrections";
+const SHEET_PROFILE_PHOTOS = "ProfilePhotos";
 
 const HEADERS = {
   Users: ["id", "name", "username", "password", "role", "division"],
@@ -60,7 +62,8 @@ const HEADERS = {
   Warnings: ["id", "number", "level", "targetId", "targetName", "targetUsername", "targetRole",
              "targetDivision", "reason", "action", "validUntil", "issuedBy", "issuedByName",
              "issuedAt", "readAt"],
-  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"]
+  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"],
+  ProfilePhotos: ["userId","photo","updatedAt"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
@@ -838,6 +841,62 @@ function privatkanFotoSelfieDanPresensi(){
 }
 
 /* Proxy foto privat: hanya untuk pihak yang berhak melihat record terkait. */
+
+/* Foto profil privat di Drive; metadata disimpan pada sheet terpisah. */
+function profilePhotoFileId_(url){
+  const value=String(url||"");
+  if(!value.startsWith("https://drive.google.com/file/d/")||!value.endsWith("/view"))return "";
+  const id=value.slice(32,-5);
+  return /^[A-Za-z0-9_-]{10,100}$/.test(id)?id:"";
+}
+function getProfilePhoto_(actor){
+  if(actor.role!=="STAF")throw new Error("Fitur foto profil ini khusus akun STAF.");
+  const row=sheetToObjects_(SHEET_PROFILE_PHOTOS).find(x=>x.userId===actor.id);
+  if(!row||!row.photo)return {ok:true,photo:null};
+  const id=profilePhotoFileId_(row.photo);
+  if(!id)throw new Error("Referensi foto profil tidak valid.");
+  const blob=DriveApp.getFileById(id).getBlob(),bytes=blob.getBytes();
+  if(bytes.length>2*1024*1024)throw new Error("Foto profil melebihi batas tampilan.");
+  return {ok:true,photo:"data:"+blob.getContentType()+";base64,"+Utilities.base64Encode(bytes)};
+}
+function saveProfilePhoto_(actor,data){
+  if(actor.role!=="STAF")throw new Error("Hanya akun STAF yang dapat mengubah foto profil.");
+  const dataUrl=String(data.photo||""),match=dataUrl.match(DATA_IMG_RE);
+  if(!match||!["image/jpeg","image/png"].includes(match[1]))throw new Error("Foto harus berupa JPEG atau PNG.");
+  if(dataUrl.length>1400000)throw new Error("Ukuran foto setelah kompresi terlalu besar.");
+  const rows=sheetToObjects_(SHEET_PROFILE_PHOTOS),old=rows.find(x=>x.userId===actor.id);
+  const newUrl=savePhotoToDrive_(dataUrl,"profile-"+actor.id,"profile");
+  try{
+    const next={userId:actor.id,photo:newUrl,updatedAt:new Date().toISOString()};
+    objectsToSheet_(SHEET_PROFILE_PHOTOS,old?rows.map(x=>x.userId===actor.id?next:x):rows.concat([next]));
+  }catch(err){trashNewPhoto_(newUrl);throw err;}
+  if(old&&old.photo&&old.photo!==newUrl)trashNewPhoto_(old.photo);
+  auditEvent_(actor,"profile.photo.update","profile",actor.id,"Foto profil diperbarui.");
+  return {ok:true};
+}
+function deleteProfilePhoto_(actor){
+  if(actor.role!=="STAF")throw new Error("Hanya akun STAF yang dapat mengubah foto profil.");
+  const rows=sheetToObjects_(SHEET_PROFILE_PHOTOS),old=rows.find(x=>x.userId===actor.id);
+  if(!old)return {ok:true};
+  objectsToSheet_(SHEET_PROFILE_PHOTOS,rows.filter(x=>x.userId!==actor.id));
+  if(old.photo)trashNewPhoto_(old.photo);
+  auditEvent_(actor,"profile.photo.delete","profile",actor.id,"Foto profil dihapus.");
+  return {ok:true};
+}
+function changeOwnPassword_(actor,data){
+  const current=String(data.currentPassword||""),next=String(data.newPassword||"");
+  if(!current||!next)throw new Error("Password saat ini dan password baru wajib diisi.");
+  const users=migratePlaintextPasswords_(),user=users.find(x=>x.id===actor.id);
+  if(!user||user.password!==hashPassword_(current))throw new Error("Password saat ini tidak sesuai.");
+  checkPassword_(next);
+  if(user.password===hashPassword_(next))throw new Error("Password baru harus berbeda dari password saat ini.");
+  user.password=hashPassword_(next);
+  objectsToSheet_(SHEET_USERS,users);
+  const authToken=createAuthToken_(user);
+  auditEvent_(user,"auth.password.change","auth",user.id,"Password akun diubah oleh pemilik akun.");
+  return {ok:true,user:safeUser_(user),authToken:authToken};
+}
+
 function getPhoto_(actor,data){
   const id=String(data.fileId||"");
   if(!/^[A-Za-z0-9_-]{10,100}$/.test(id)) throw new Error("ID foto tidak valid.");
@@ -1716,6 +1775,18 @@ function doPost(e){
 
       case "getPhoto":
         return jsonResponse_(getPhoto_(actor,data));
+
+      case "getProfilePhoto":
+        return jsonResponse_(getProfilePhoto_(actor));
+
+      case "saveProfilePhoto":
+        return jsonResponse_(withLock_(()=>saveProfilePhoto_(actor,data)));
+
+      case "deleteProfilePhoto":
+        return jsonResponse_(withLock_(()=>deleteProfilePhoto_(actor)));
+
+      case "changeOwnPassword":
+        return jsonResponse_(withLock_(()=>changeOwnPassword_(actor,data)));
 
       case "getAuditLog":
         return jsonResponse_(getAuditLog_(actor,data));
