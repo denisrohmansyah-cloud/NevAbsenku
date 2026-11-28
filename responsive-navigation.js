@@ -114,6 +114,10 @@
       button.setAttribute("aria-controls","sidebar");
       button.setAttribute("aria-haspopup","true");
       button.addEventListener("click",()=>{
+        if(role==="STAF" && isMobile() && typeof window.staffOpenMore==="function"){
+          window.staffOpenMore();
+          return;
+        }
         if(typeof window.toggleSidebar==="function") window.toggleSidebar();
       });
     }else if(item.disabled){
