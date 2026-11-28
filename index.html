@@ -1403,7 +1403,8 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 #staffCalendar .staff-cal-empty{padding:18px;border-radius:10px;background:#f9fafb;color:#6b7280;text-align:center}
 @media(max-width:640px){#staffCalendar .staff-cal-shell{padding:12px}#staffCalendar .staff-cal-grid{gap:4px}#staffCalendar .staff-cal-day{min-height:48px;padding:8px 2px;font-size:13px}#staffCalendar .staff-cal-weekday{font-size:11px}#staffCalendar .staff-cal-toolbar{gap:6px}#staffCalendar .staff-cal-toolbar h4{min-width:0;flex:1;font-size:15px}#staffCalendar .staff-cal-event{align-items:flex-start;flex-direction:column}}
 </style>
-  <link rel="stylesheet" href="mobile-navigation.css?v=2">\n</head>
+  <link rel="stylesheet" href="desktop-layout.css?v=1">
+  <link rel="stylesheet" href="mobile-navigation.css?v=3">\n</head>
 
 <body>
 
@@ -4518,7 +4519,7 @@ function logout(){
     }catch(e){}
     currentUser=null;
     toggleSidebar(false);
-    if(typeof window.nevRenderMobileNavigation==="function") window.nevRenderMobileNavigation();
+    if(typeof window.nevNavigationLogout==="function") window.nevNavigationLogout();
     localStorage.removeItem("nev_current_user");
     localStorage.removeItem("nev_auth_token");
     localStorage.removeItem("nev_last_page");
@@ -4557,10 +4558,10 @@ function buildSidebar(){
     if(currentUser.role==="HRD"){
         html+=menuTitle("MENU UTAMA");
         html+=menuItem("hrd-dashboard","fa-chart-line","Dashboard");
+        html+=menuItem("staff-recap","fa-user-check","Anggota");
+        html+=menuItem("hrd-permit","fa-clipboard-check","Persetujuan");
         html+=menuItem("hrd-qr","fa-qrcode","Buat QR Absensi");
         html+=menuTitle("PENGELOLAAN");
-        html+=menuItem("staff-recap","fa-user-check","Rekap per Staf");
-        html+=menuItem("hrd-permit","fa-file-medical","Persetujuan Izin / Sakit");
         html+=menuItem("hrd-warning","fa-triangle-exclamation","Surat Peringatan (SP)");
         html+=menuItem("hrd-location","fa-location-dot","Lokasi & Radius");
         html+=menuItem("staff-evaluation","fa-star-half-stroke","Penilaian Staf");
@@ -4575,7 +4576,7 @@ function buildSidebar(){
         html+=menuItem("koor-qr","fa-qrcode","Buat QR Ngoprek");
         html+=menuTitle("PENGELOLAAN DIVISI");
         html+=menuItem("koor-attendance","fa-clipboard-check","Absensi Ngoprek");
-        html+=menuItem("staff-recap","fa-user-check","Rekap per Staf");
+        html+=menuItem("staff-recap","fa-user-check","Anggota");
         html+=menuItem("staff-evaluation","fa-star-half-stroke","Penilaian Staf");
         html+=menuItem("koor-permit","fa-file-medical","Persetujuan Izin / Sakit");
         html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
@@ -4661,7 +4662,7 @@ function showPage(page){
     document.getElementById("pageTitle").textContent=titles[page] || "NEV Absenku";
     document.getElementById("pageSubtitle").textContent=currentUser.role+" • NEV Absenku";
     toggleSidebar(false);
-    if(typeof window.nevUpdateMobileNavigation==="function") window.nevUpdateMobileNavigation();
+    if(typeof window.nevNavigationSync==="function") window.nevNavigationSync();
 
     if(page==="staf-dashboard") renderStafDashboard();
     if(page==="staf-history") renderStafHistory();
@@ -4704,6 +4705,7 @@ function updateUserUI(){
     const name=currentUser.name;
     const app=document.getElementById("app");
     if(app) app.dataset.role=currentUser.role;
+    if(typeof window.nevNavigationSync==="function") window.nevNavigationSync();
     document.getElementById("sidebarName").textContent=name;
     document.getElementById("sidebarRole").textContent=currentUser.role;
     document.getElementById("sidebarAvatar").textContent=name.charAt(0).toUpperCase();
@@ -7961,7 +7963,8 @@ function toggleSidebar(force){
         trigger.setAttribute("aria-expanded",String(shouldOpen));
         trigger.setAttribute("aria-label",shouldOpen ? "Tutup menu navigasi" : "Buka menu navigasi");
     }
-    document.body.classList.toggle("nev-sidebar-open",shouldOpen);
+    document.body.classList.toggle("nev-sidebar-open",shouldOpen && window.matchMedia("(max-width: 800px)").matches);
+    if(typeof window.nevNavigationSync==="function") window.nevNavigationSync();
 }
 
 function updateCurrentDate(){
@@ -8061,7 +8064,7 @@ function consumePendingAttendance(){
 </script>
 
 <!-- Navigasi mobile berdasarkan role; hanya memanggil rute yang lolos validasi showPage(). -->
-<script src="responsive-navigation.js?v=4"></script>
+<script src="responsive-navigation.js?v=5"></script>
 
 <!-- File tambahan: fitur lokasi (geofencing) & selfie capture -->
 <script src="geo-selfie.js"></script>
