@@ -1682,8 +1682,8 @@ APP
     </div>
     <div class="staff-mobile-recent">
       <div class="staff-mobile-section-heading"><div><h3>Aktivitas Terbaru</h3><p>Ringkasan kehadiran Anda</p></div><button type="button" onclick="showPage('staf-history')">Lihat semua <i class="fa-solid fa-chevron-right"></i></button></div>
-      <div class="staff-mobile-stats"><div><strong id="stafTotalHadir">0</strong><span>Hadir</span></div><div><strong id="stafTotalIzin">0</strong><span>Izin</span></div><div><strong id="stafTotalSakit">0</strong><span>Sakit</span></div></div>
-      <div id="stafRecentAttendance"></div>
+      <div class="staff-mobile-stats"><div><strong id="mobilestafTotalHadir">0</strong><span>Hadir</span></div><div><strong id="mobilestafTotalIzin">0</strong><span>Izin</span></div><div><strong id="mobilestafTotalSakit">0</strong><span>Sakit</span></div></div>
+      <div id="mobilestafRecentAttendance"></div>
     </div>
   </div>
   <div class="staff-desktop-home"><div class="welcome">
@@ -6395,6 +6395,7 @@ function renderStafDashboard(){
     const recent=[...attendance].sort((a,b)=> new Date(b.checkIn) - new Date(a.checkIn)).slice(0,5);
     const container=document.getElementById("stafRecentAttendance");
     container.innerHTML=recent.length ? attendanceTable(recent,false) : emptyHTML("fa-clock", "Belum ada absensi.");
+    if(typeof staffRenderMobileHome==="function") staffRenderMobileHome(attendance,recent);
 }
 
 function renderKoorDashboard(){
