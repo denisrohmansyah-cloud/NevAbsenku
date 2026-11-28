@@ -54,6 +54,7 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
     assert.ok(staticPage || dynamicPage,"Missing static/dynamic page section for "+page);
     assert.ok(sidebarPages.includes(page),"Bottom route "+page+" must exist in "+role+" sidebar");
   }
+  assert.equal((sidebarRole[1].match(/menuDisabledItem\\("fa-folder-open","Pusat Dokumen"/g)||[]).length,1,role+" must expose the reserved document entry as disabled");
   for(const page of sidebarPages){
     assert.ok(allowedByRole.get(role).has(page),role+" sidebar contains unauthorized route "+page);
     const staticPage=html.includes('id="page-'+page+'"');
