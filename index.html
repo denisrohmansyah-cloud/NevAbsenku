@@ -4823,6 +4823,7 @@ function updateUserUI(){
     const app=document.getElementById("app");
     if(app) app.dataset.role=currentUser.role;
     if(typeof window.nevNavigationSync==="function") window.nevNavigationSync();
+    if(currentUser.role==="STAF" && typeof window.staffLoadProfilePhoto==="function") window.staffLoadProfilePhoto();
     document.getElementById("sidebarName").textContent=name;
     document.getElementById("sidebarRole").textContent=currentUser.role;
     document.getElementById("sidebarAvatar").textContent=name.charAt(0).toUpperCase();
