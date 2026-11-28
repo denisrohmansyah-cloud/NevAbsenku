@@ -33,19 +33,73 @@
    return '<div class="staff-mobile-schedule-item"><span class="schedule-icon"><i class="fa-regular fa-calendar-check"></i></span><div class="schedule-main"><strong>'+esc(s.activity||"Kegiatan")+'</strong><span><i class="fa-regular fa-clock"></i> '+esc(s.start||"-")+' – '+esc(s.end||"-")+'</span><span><i class="fa-solid fa-location-dot"></i> '+esc(s.location||"Lokasi belum ditentukan")+'</span><span>Status: '+esc(status)+'</span></div></div>';
   }).join("");
  };
- let moreDialog=null;
- function closeMoreDialog(){if(!moreDialog)return;moreDialog.remove();moreDialog=null;document.body.classList.remove("staff-more-open");}
- window.staffOpenMore=function(){
-  if(typeof currentUser==="undefined"||!currentUser||currentUser.role!=="STAF")return;
-  if(moreDialog){closeMoreDialog();return;}
-  const items=[{page:"staff-evaluation",label:"Penilaian Saya",icon:"fa-star",desc:"Lihat hasil evaluasi staf"},{page:"settings",label:"Pengaturan",icon:"fa-user-gear",desc:"Pengaturan akun dan aplikasi"}];
-  moreDialog=document.createElement("div");moreDialog.className="staff-more-overlay";
-  moreDialog.innerHTML="<section class=\"staff-more-sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"staffMoreTitle\"><header><div><h2 id=\"staffMoreTitle\">Menu Lainnya</h2><p>Fitur tambahan akun STAF</p></div><button type=\"button\" class=\"staff-more-close\" aria-label=\"Tutup menu\"><i class=\"fa-solid fa-xmark\"></i></button></header><div class=\"staff-more-grid\"></div></section>";
-  const grid=moreDialog.querySelector(".staff-more-grid");
-  items.forEach(item=>{const button=document.createElement("button");button.type="button";button.className="staff-more-item";button.dataset.page=item.page;button.innerHTML="<span class=\"staff-more-icon\"><i class=\"fa-solid "+item.icon+"\"></i></span><span><strong>"+item.label+"</strong><small>"+item.desc+"</small></span><i class=\"fa-solid fa-chevron-right staff-more-arrow\"></i>";grid.appendChild(button);});
-  document.body.appendChild(moreDialog);document.body.classList.add("staff-more-open");
-  moreDialog.addEventListener("click",event=>{if(event.target===moreDialog||event.target.closest(".staff-more-close")){closeMoreDialog();return;}const button=event.target.closest("[data-page]");if(button){const page=button.dataset.page;closeMoreDialog();if(typeof showPage==="function")showPage(page);}});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMoreDialog();},{once:true});
-  moreDialog.querySelector(".staff-more-close").focus();
+ let profilePhotoDataUrl="";
+ function setProfileAvatar(dataUrl){
+  profilePhotoDataUrl=dataUrl||"";
+  ["staffProfileAvatar","staffMobileAvatar"].forEach(id=>{
+   const el=$(id);if(!el)return;
+   el.style.backgroundImage=dataUrl?"url("+JSON.stringify(dataUrl)+")":"";
+   el.classList.toggle("has-photo",!!dataUrl);
+   if(!dataUrl)el.textContent=(String(currentUser?.name||"S").trim().charAt(0)||"S").toUpperCase();else el.textContent="";
+  });
+  const remove=$( "staffProfileRemovePhoto" );if(remove)remove.hidden=!dataUrl;
+ }
+ function readImageFile(file){
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onerror=()=>reject(new Error("File foto tidak dapat dibaca."));
+   reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("Format foto tidak dapat dibuka."));
+    image.onload=()=>{const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));
+     const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+     const ctx=canvas.getContext("2d");if(!ctx)return reject(new Error("Browser tidak mendukung pemrosesan foto."));
+     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+     resolve(canvas.toDataURL("image/jpeg",0.84));
+    };image.src=reader.result;
+   };reader.readAsDataURL(file);
+  });
+ }
+ window.staffRenderProfile=function(){
+  if(!currentUser||currentUser.role!=="STAF")return;
+  const name=String(currentUser.name||"Staf");
+  if($( "staffProfileName" ))$( "staffProfileName" ).textContent=name;
+  if($( "staffProfileInfoName" ))$( "staffProfileInfoName" ).textContent=name;
+  if($( "staffProfileUsername" ))$( "staffProfileUsername" ).textContent=currentUser.username||"-";
+  if($( "staffProfileRole" ))$( "staffProfileRole" ).textContent=currentUser.role;
+  if($( "staffProfileDivision" ))$( "staffProfileDivision" ).textContent=currentUser.division||"-";
+  if($( "staffProfileMeta" ))$( "staffProfileMeta" ).textContent=(currentUser.username||"-")+" · "+(currentUser.division||"STAF");
+  setProfileAvatar(profilePhotoDataUrl);
+  window.staffLoadProfilePhoto();
+ };
+ window.staffLoadProfilePhoto=async function(){
+  if(!currentUser||currentUser.role!=="STAF")return;
+  try{const result=await cloudPost("getProfilePhoto",{},1);setProfileAvatar(result.photo||"");}
+  catch(err){console.warn("Foto profil tidak dapat dimuat:",err);}
+ };
+ window.staffHandleProfilePhoto=async function(event){
+  const file=event?.target?.files?.[0];if(!file)return;
+  event.target.value="";
+  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast("Pilih foto JPG, PNG, atau WEBP.","error");return;}
+  if(file.size>5*1024*1024){toast("Ukuran foto maksimal 5 MB.","error");return;}
+  try{const photo=await readImageFile(file);const result=await cloudPost("saveProfilePhoto",{photo},1);
+   if(result&&result.ok){setProfileAvatar(photo);toast("Foto profil berhasil diperbarui.","success");}
+  }catch(err){toast("Gagal menyimpan foto profil: "+friendlyCloudError(err),"error");}
+ };
+ window.staffRemoveProfilePhoto=async function(){
+  if(!profilePhotoDataUrl)return;
+  if(!confirm("Hapus foto profil saat ini?"))return;
+  try{await cloudPost("deleteProfilePhoto",{},1);setProfileAvatar("");toast("Foto profil berhasil dihapus.","success");}
+  catch(err){toast("Gagal menghapus foto profil: "+friendlyCloudError(err),"error");}
+ };
+ window.staffChangePassword=async function(event){
+  event.preventDefault();if(!currentUser||currentUser.role!=="STAF")return;
+  const current=$( "staffCurrentPassword" ).value,newPassword=$( "staffNewPassword" ).value,confirmPassword=$( "staffConfirmPassword" ).value;
+  if(newPassword!==confirmPassword){toast("Konfirmasi password baru tidak sama.","error");return;}
+  if(newPassword.length<8||!/[A-Za-z]/.test(newPassword)||!/[0-9]/.test(newPassword)){toast("Password minimal 8 karakter dan harus mengandung huruf serta angka.","error");return;}
+  const button=$( "staffChangePasswordForm" )?.querySelector("button[type=submit]");if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
+  try{const result=await cloudPost("changeOwnPassword",{currentPassword:current,newPassword},1);
+   if(result?.authToken)localStorage.setItem("nev_auth_token",result.authToken);
+   if(result?.user){currentUser=result.user;localStorage.setItem("nev_current_user",JSON.stringify(currentUser));}
+   $( "staffChangePasswordForm" ).reset();toast("Password berhasil diubah.","success");
+  }catch(err){toast("Gagal mengubah password: "+friendlyCloudError(err),"error");}
+  finally{if(button){button.disabled=false;button.removeAttribute("aria-busy");}}
  };
 })();
