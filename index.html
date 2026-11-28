@@ -1405,6 +1405,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 </style>
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=5">
+    <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
 <body>
@@ -3701,6 +3702,40 @@ APP
             SETTINGS
             ================================================= -->
 
+            <section id="page-documents" class="page">
+                <div id="documentsApp" class="documents-app">
+                    <div class="documents-toolbar">
+                        <div><h3>Pusat Dokumen</h3><p>Dokumen resmi dan peraturan organisasi Network Evolution</p></div>
+                        <button id="documentUploadOpen" class="btn btn-primary" type="button" onclick="openDocumentUpload()">＋ Upload Dokumen</button>
+                    </div>
+                    <div id="documentStats" class="documents-stats"></div>
+                    <div class="documents-controls">
+                        <input id="documentSearch" class="form-control" type="search" placeholder="Cari judul dokumen…" oninput="filterDocuments()">
+                        <select id="documentCategory" class="form-control" onchange="filterDocuments()"><option value="">Semua kategori</option></select>
+                        <div id="documentTabs" class="documents-tabs">
+                            <button type="button" class="active" data-status="active" onclick="setDocumentTab('active')">Dokumen Aktif</button>
+                            <button type="button" data-status="archived" onclick="setDocumentTab('archived')">Arsip Dokumen</button>
+                        </div>
+                    </div>
+                    <div id="documentMessage" class="documents-message" aria-live="polite"></div>
+                    <div id="documentList" class="documents-list"></div>
+                </div>
+                <div id="documentModal" class="document-modal" hidden>
+                    <div class="document-modal-backdrop" onclick="closeDocumentModal()"></div>
+                    <div class="document-modal-panel" role="dialog" aria-modal="true" aria-labelledby="documentModalTitle">
+                        <div class="document-modal-head"><h3 id="documentModalTitle">Upload Dokumen</h3><button type="button" onclick="closeDocumentModal()" aria-label="Tutup">×</button></div>
+                        <form id="documentForm" onsubmit="submitDocumentForm(event)">
+                            <input type="hidden" id="documentFormId">
+                            <div class="form-group"><label for="documentTitle">Judul dokumen *</label><input id="documentTitle" class="form-control" maxlength="180" required></div>
+                            <div class="form-group"><label for="documentDescription">Deskripsi</label><textarea id="documentDescription" class="form-control" rows="3" maxlength="1000"></textarea></div>
+                            <div class="form-group"><label for="documentCategoryInput">Kategori *</label><select id="documentCategoryInput" class="form-control" required><option value="">Pilih kategori</option></select></div>
+                            <div class="form-group" id="documentFileGroup"><label for="documentFile">File dokumen *</label><input id="documentFile" class="form-control" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" required><small id="documentFileInfo">PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX · Maksimal 3 MiB</small></div>
+                            <div class="document-modal-actions"><button type="button" class="btn btn-secondary" onclick="closeDocumentModal()">Batal</button><button id="documentSubmit" class="btn btn-primary" type="submit">Simpan</button></div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
             <section id="page-settings" class="page">
 
                 <div class="settings-grid">
@@ -4553,7 +4588,7 @@ function buildSidebar(){
         html+=menuItem("staff-evaluation","fa-star","Penilaian Saya");
         html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
         html+=menuTitle("DOKUMEN");
-        html+=menuDisabledItem("fa-folder-open","Pusat Dokumen","Modul Pusat Dokumen belum tersedia");
+        html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuTitle("AKUN");
         html+=menuItem("settings","fa-user-gear","Pengaturan");
     }
@@ -4563,7 +4598,7 @@ function buildSidebar(){
         html+=menuItem("hrd-dashboard","fa-chart-line","Dashboard");
         html+=menuItem("staff-recap","fa-user-check","Anggota");
         html+=menuItem("hrd-permit","fa-clipboard-check","Persetujuan");
-        html+=menuDisabledItem("fa-folder-open","Pusat Dokumen","Modul Pusat Dokumen belum tersedia");
+        html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuItem("hrd-qr","fa-qrcode","Buat QR Absensi");
         html+=menuTitle("PENGELOLAAN");
         html+=menuItem("hrd-warning","fa-triangle-exclamation","Surat Peringatan (SP)");
@@ -4585,7 +4620,7 @@ function buildSidebar(){
         html+=menuItem("koor-permit","fa-file-medical","Persetujuan Izin / Sakit");
         html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
         html+=menuTitle("DOKUMEN");
-        html+=menuDisabledItem("fa-folder-open","Pusat Dokumen","Modul Pusat Dokumen belum tersedia");
+        html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuTitle("AKUN");
         html+=menuItem("users","fa-users-gear","Manajemen Akun");
         html+=menuItem("settings","fa-user-gear","Pengaturan");
@@ -4623,9 +4658,9 @@ function showPage(page){
     if(!currentUser) return;
 
     const allowed = {
-        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staff-evaluation", "settings"],
-        "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-warning", "hrd-location", "users", "staff-evaluation", "settings"],
-        "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "settings"]
+        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staff-evaluation", "documents", "settings"],
+        "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-warning", "hrd-location", "users", "staff-evaluation", "documents", "settings"],
+        "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "documents", "settings"]
     };
 
     if(!allowed[currentUser.role] || !allowed[currentUser.role].includes(page)){
@@ -4661,6 +4696,7 @@ function showPage(page){
         "hrd-location":"Lokasi & Radius Kantor",
         "users":"Manajemen Akun",
         "staff-evaluation":"Penilaian Staf",
+        "documents":"Pusat Dokumen",
         
         "koor-dashboard":"Dashboard Koor KP",
         "koor-qr":"Buat QR Ngoprek",
@@ -4702,6 +4738,7 @@ function showPage(page){
         populateKoorSessionPicker();
     }
     if(page==="koor-permit") renderPermitApproval("koor");
+    if(page==="documents" && typeof loadDocuments==="function") loadDocuments();
     if(page==="settings") renderSettings();
 }
 
@@ -8086,6 +8123,7 @@ function consumePendingAttendance(){
 <script src="notifications.js?v=2"></script>
 <script src="staff-evaluation.js?v=4"></script>
 <script src="priority-suite.js?v=1"></script>
+<script src="documents.js?v=1"></script>
 
 </body>
 </html>
