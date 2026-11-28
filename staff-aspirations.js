@@ -6,7 +6,7 @@ let aspirations=[];
 let aspirationTab="create";
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateText=s=>{try{return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(s));}catch(e){return String(s||"");}};
-const todayWib=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const todayWib=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 function isStaff(){return typeof currentUser!=="undefined"&&currentUser?.role==="STAF";}
 window.staffRenderMobileHome=function(attendance,recent){
   if(!isStaff()||!$("staffMobileName"))return;
