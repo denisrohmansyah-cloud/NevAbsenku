@@ -20,16 +20,14 @@ const FOLDER_IDS = {
   selfie: "1-lQ2rFrCRYYqbmimYBtzReBEaG5hJVgr",
   permit: "1-9QaGXdIUrMT-BhhT8FvB3smfpwHq4vb",
   presensi: "1hpI3e8x4XonyO8wXJWdnnblo0KeKJFuF",
-  documents: "",
-  aspirations: ""
+  documents: ""
 };
 
 const FALLBACK_FOLDER_NAMES = {
   selfie: "NEV Absenku - Foto Selfie",
   permit: "NEV Absenku - Bukti Izin Sakit",
   presensi: "NEV Absenku - Foto Presensi",
-  documents: "NEV Absenku - Pusat Dokumen",
-  aspirations: "NEV Absenku - Lampiran Aspirasi"
+  documents: "NEV Absenku - Pusat Dokumen"
 };
 
 const CODE_VERSION = "secure-v5.5-security-hardening";
@@ -62,8 +60,7 @@ const HEADERS = {
   Warnings: ["id", "number", "level", "targetId", "targetName", "targetUsername", "targetRole",
              "targetDivision", "reason", "action", "validUntil", "issuedBy", "issuedByName",
              "issuedAt", "readAt"],
-  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"],
-  Aspirations: ["id","userId","userName","username","category","title","body","status","attachmentFileId","attachmentName","attachmentMimeType","attachmentSize","createdAt","updatedAt","hrdResponse","respondedBy","respondedAt"]
+  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
@@ -1211,96 +1208,6 @@ function targetGeo_(session){
   return null;
 }
 
-/* =========================================================
-ASPIRASI STAF — penyimpanan terpisah, akses berbasis role dan kepemilikan.
-Lampiran selalu privat di Google Drive dan hanya diunduh melalui endpoint ini.
-========================================================= */
-const ASPIRATION_CATEGORIES_=["Fasilitas","Program Kerja","Jaringan / IT","Organisasi","Lainnya"];
-const ASPIRATION_STATUSES_=["Menunggu","Diproses","Ditindaklanjuti"];
-const ASPIRATION_MAX_FILE_BYTES_=3*1024*1024;
-function aspirationFolder_(){
-  const id=String(FOLDER_IDS.aspirations||"");
-  if(id){try{return DriveApp.getFolderById(id);}catch(ignore){}}
-  const folders=DriveApp.getFoldersByName(FALLBACK_FOLDER_NAMES.aspirations);
-  return folders.hasNext()?folders.next():DriveApp.createFolder(FALLBACK_FOLDER_NAMES.aspirations);
-}
-function aspirationRows_(){return sheetToObjects_("Aspirations").filter(r=>r.id&&r.userId);}
-function aspirationMeta_(r){
-  return {id:r.id,userId:r.userId,userName:r.userName,category:r.category,title:r.title,body:r.body,status:r.status,
-    attachmentName:r.attachmentName||"",attachmentMimeType:r.attachmentMimeType||"",attachmentSize:Number(r.attachmentSize)||0,
-    hasAttachment:!!r.attachmentFileId,createdAt:r.createdAt,updatedAt:r.updatedAt,hrdResponse:r.hrdResponse||"",
-    respondedBy:r.respondedBy||"",respondedAt:r.respondedAt||""};
-}
-function getAspirations_(actor){
-  if(actor.role!=="STAF"&&actor.role!=="HRD")throw new Error("Role ini tidak memiliki akses ke aspirasi.");
-  const rows=aspirationRows_().filter(r=>actor.role==="HRD"||r.userId===actor.id)
-    .sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
-  return {ok:true,aspirations:rows.map(aspirationMeta_)};
-}
-function aspirationFile_(data){
-  if(!data||!data.name||!data.mimeType||!data.data)return null;
-  const name=String(data.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").slice(0,120);
-  const mime=String(data.mimeType).toLowerCase();
-  const allowed={"image/jpeg":"jpg","image/png":"png","application/pdf":"pdf"};
-  if(!allowed[mime])throw new Error("Lampiran hanya boleh JPG, PNG, atau PDF.");
-  const match=String(data.data).match(/^data:(image\/(?:jpeg|png)|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/);
-  if(!match||match[1]!==mime)throw new Error("Format lampiran tidak valid.");
-  const bytes=Utilities.base64Decode(match[2]);
-  if(!bytes.length||bytes.length>ASPIRATION_MAX_FILE_BYTES_)throw new Error("Ukuran lampiran maksimal 3 MB.");
-  const file=aspirationFolder_().createFile(Utilities.newBlob(bytes,mime,name));
-  file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
-  return {id:file.getId(),name:name,mimeType:mime,size:bytes.length};
-}
-function createAspiration_(actor,data){
-  if(actor.role!=="STAF")throw new Error("Hanya STAF yang dapat mengirim aspirasi.");
-  const category=String(data.category||""),title=str_(data.title,120),body=multiline_(data.body,500);
-  if(ASPIRATION_CATEGORIES_.indexOf(category)<0)throw new Error("Kategori aspirasi tidak valid.");
-  if(!title)throw new Error("Judul aspirasi wajib diisi.");
-  if(!body)throw new Error("Isi aspirasi wajib diisi.");
-  let file=null;
-  try{
-    file=aspirationFile_(data.attachment);
-    return withLock_(function(){
-      const now=new Date().toISOString();
-      const row={id:newId_("ASP"),userId:actor.id,userName:actor.name,username:actor.username,category:category,title:title,body:body,
-        status:"Menunggu",attachmentFileId:file?file.id:"",attachmentName:file?file.name:"",attachmentMimeType:file?file.mimeType:"",
-        attachmentSize:file?file.size:0,createdAt:now,updatedAt:now,hrdResponse:"",respondedBy:"",respondedAt:""};
-      appendObject_("Aspirations",row);
-      auditEvent_(actor,"aspiration.create","aspiration",row.id,"Aspirasi baru dikirim ("+category+").");
-      return {ok:true,aspiration:aspirationMeta_(row)};
-    });
-  }catch(err){if(file){try{DriveApp.getFileById(file.id).setTrashed(true);}catch(ignore){}}throw err;}
-}
-function downloadAspirationAttachment_(actor,data){
-  if(actor.role!=="STAF"&&actor.role!=="HRD")throw new Error("Akses ditolak.");
-  const id=String(data.id||"");
-  if(!idOk_(id))throw new Error("ID aspirasi tidak valid.");
-  const row=aspirationRows_().find(r=>r.id===id);
-  if(!row||!row.attachmentFileId)throw new Error("Lampiran tidak ditemukan.");
-  if(actor.role==="STAF"&&row.userId!==actor.id)throw new Error("Akses ditolak.");
-  const file=DriveApp.getFileById(String(row.attachmentFileId));
-  if(file.isTrashed())throw new Error("Lampiran tidak tersedia.");
-  const bytes=file.getBlob().getBytes();
-  if(bytes.length>ASPIRATION_MAX_FILE_BYTES_)throw new Error("Lampiran melebihi batas unduhan.");
-  auditEvent_(actor,"aspiration.attachment.download","aspiration",row.id,"Lampiran aspirasi diunduh.");
-  return {ok:true,fileName:row.attachmentName,mimeType:row.attachmentMimeType,base64:Utilities.base64Encode(bytes)};
-}
-function updateAspiration_(actor,data){
-  if(actor.role!=="HRD")throw new Error("Hanya HRD yang dapat memperbarui aspirasi.");
-  const id=String(data.id||""),status=String(data.status||"");
-  if(!idOk_(id)||ASPIRATION_STATUSES_.indexOf(status)<0)throw new Error("Data pembaruan aspirasi tidak valid.");
-  const response=multiline_(data.hrdResponse,1000)||"";
-  return withLock_(function(){
-    const rows=aspirationRows_(),row=rows.find(r=>r.id===id);
-    if(!row)throw new Error("Aspirasi tidak ditemukan.");
-    row.status=status;row.hrdResponse=response;row.respondedBy=actor.name;
-    row.respondedAt=new Date().toISOString();row.updatedAt=row.respondedAt;
-    objectsToSheet_("Aspirations",rows);
-    auditEvent_(actor,"aspiration.update","aspiration",row.id,"Status aspirasi diperbarui menjadi "+status+".");
-    return {ok:true,aspiration:aspirationMeta_(row)};
-  });
-}
-
 function addAttendance_(actor,data){
   if(actor.role!=="STAF")throw new Error("Hanya STAF yang dapat mengirim absensi dirinya sendiri.");
   if(!data||!idOk_(data.sessionId))throw new Error("Data absensi tidak valid.");
@@ -1806,15 +1713,6 @@ function doPost(e){
         return jsonResponse_(archiveDocument_(actor,data));
       case "restoreDocument":
         return jsonResponse_(restoreDocument_(actor,data));
-
-      case "getAspirations":
-        return jsonResponse_(getAspirations_(actor));
-      case "createAspiration":
-        return jsonResponse_(createAspiration_(actor,data));
-      case "downloadAspirationAttachment":
-        return jsonResponse_(downloadAspirationAttachment_(actor,data));
-      case "updateAspiration":
-        return jsonResponse_(updateAspiration_(actor,data));
 
       case "getPhoto":
         return jsonResponse_(getPhoto_(actor,data));

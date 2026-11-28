@@ -33,7 +33,6 @@ jobs:
         run: |
           node --check responsive-navigation.js
           node --check documents.js
-          node --check staff-aspirations.js
           node --check scripts/test-mobile-navigation.mjs
           node --check scripts/test-responsive-layout.mjs
           node --check cloud-sync.js
