@@ -19,13 +19,15 @@
 const FOLDER_IDS = {
   selfie: "1-lQ2rFrCRYYqbmimYBtzReBEaG5hJVgr",
   permit: "1-9QaGXdIUrMT-BhhT8FvB3smfpwHq4vb",
-  presensi: "1hpI3e8x4XonyO8wXJWdnnblo0KeKJFuF"
+  presensi: "1hpI3e8x4XonyO8wXJWdnnblo0KeKJFuF",
+  documents: ""
 };
 
 const FALLBACK_FOLDER_NAMES = {
   selfie: "NEV Absenku - Foto Selfie",
   permit: "NEV Absenku - Bukti Izin Sakit",
-  presensi: "NEV Absenku - Foto Presensi"
+  presensi: "NEV Absenku - Foto Presensi",
+  documents: "NEV Absenku - Pusat Dokumen"
 };
 
 const CODE_VERSION = "secure-v5.5-security-hardening";
@@ -57,7 +59,8 @@ const HEADERS = {
             "reviewedBy", "reviewedByName", "reviewedAt", "reviewNote"],
   Warnings: ["id", "number", "level", "targetId", "targetName", "targetUsername", "targetRole",
              "targetDivision", "reason", "action", "validUntil", "issuedBy", "issuedByName",
-             "issuedAt", "readAt"]
+             "issuedAt", "readAt"],
+  Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
@@ -1458,6 +1461,186 @@ function loginKey_(username){
   return "nev-fail-"+Utilities.base64EncodeWebSafe(String(username).toLowerCase()).slice(0,120);
 }
 
+
+/* =========================================================
+   PUSAT DOKUMEN — metadata Sheets + file PRIVATE di Drive
+   Upload dibatasi 3 MiB agar payload base64 tetap di bawah MAX_BODY_CHARS.
+========================================================= */
+const DOCUMENT_MAX_BYTES_ = 3 * 1024 * 1024;
+const DOCUMENT_CATEGORIES_ = ["AD/ART","Peraturan Organisasi","SOP","Tata Tertib","Kebijakan","Lainnya"];
+const DOCUMENT_MIME_ = {
+  pdf:"application/pdf",
+  doc:"application/msword",
+  docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls:"application/vnd.ms-excel",
+  xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt:"application/vnd.ms-powerpoint",
+  pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation"
+};
+function documentFolder_(){
+  const props=PropertiesService.getScriptProperties();
+  const savedId=props.getProperty("NEV_DOCUMENT_FOLDER_ID");
+  if(savedId){
+    try{
+      const saved=DriveApp.getFolderById(savedId);
+      saved.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+      return saved;
+    }catch(ignore){props.deleteProperty("NEV_DOCUMENT_FOLDER_ID");}
+  }
+  // Buat folder khusus baru; jangan mengambil folder bernama sama yang mungkin dibagikan publik.
+  const folder=DriveApp.createFolder(FALLBACK_FOLDER_NAMES.documents);
+  folder.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+  props.setProperty("NEV_DOCUMENT_FOLDER_ID",folder.getId());
+  return folder;
+}
+function documentActor_(actor,manage){
+  if(!actor || ["HRD","STAF","KOOR KP"].indexOf(actor.role)<0) throw new Error("Akses Pusat Dokumen ditolak.");
+  if(manage && actor.role!=="HRD") throw new Error("Hanya HRD yang dapat mengelola dokumen.");
+}
+function documentMeta_(row){
+  return {
+    documentId:row.documentId,title:row.title,description:row.description||"",
+    category:row.category,fileName:row.fileName,mimeType:row.mimeType,
+    fileSize:Number(row.fileSize)||0,status:row.status,uploadedBy:row.uploadedBy,
+    uploadedAt:row.uploadedAt,updatedAt:row.updatedAt,archivedAt:row.archivedAt||null,
+    version:Number(row.version)||1
+  };
+}
+function documentRows_(){ return sheetToObjects_("Documents"); }
+function findDocument_(id){
+  if(typeof id!=="string" || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) throw new Error("ID dokumen tidak valid.");
+  const rows=documentRows_(),index=rows.findIndex(x=>x.documentId===id);
+  if(index<0) throw new Error("Dokumen tidak ditemukan.");
+  return {rows:rows,index,row:rows[index]};
+}
+function writeDocumentRows_(rows){
+  const sh=getSheet_("Documents"),headers=HEADERS.Documents;
+  const values=rows.map(r=>headers.map(h=>toCell_(r[h])));
+  if(values.length){ensureRows_(sh,values.length+1);sh.getRange(2,1,values.length,headers.length).setNumberFormat("@").setValues(values);}
+  else if(sh.getLastRow()>1) sh.getRange(2,1,sh.getLastRow()-1,headers.length).clearContent();
+}
+function documentFile_(data){
+  const name=String(data.fileName||"").trim().slice(0,180);
+  const ext=(name.split(".").pop()||"").toLowerCase();
+  const mime=String(data.mimeType||"").toLowerCase();
+  const encoded=String(data.base64||"");
+  if(!name || !Object.prototype.hasOwnProperty.call(DOCUMENT_MIME_,ext)) throw new Error("Ekstensi file tidak didukung.");
+  if(DOCUMENT_MIME_[ext]!==mime) throw new Error("MIME type tidak sesuai dengan ekstensi file.");
+  if(!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length%4!==0) throw new Error("Data file tidak valid.");
+  const bytes=Utilities.base64Decode(encoded);
+  if(!bytes.length || bytes.length>DOCUMENT_MAX_BYTES_) throw new Error("Ukuran file maksimal 3 MiB.");
+  return {name:name,mime:mime,bytes:bytes,size:bytes.length};
+}
+function saveDocumentFile_(file){
+  const blob=Utilities.newBlob(file.bytes,file.mime,file.name);
+  const driveFile=documentFolder_().createFile(blob);
+  driveFile.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+  return driveFile;
+}
+function getDocuments_(actor,data){
+  documentActor_(actor,false);
+  const status=String(data.status||"active");
+  if(status!=="active" && status!=="archived") throw new Error("Filter status dokumen tidak valid.");
+  if(actor.role!=="HRD" && status!=="active") throw new Error("Arsip dokumen hanya dapat diakses HRD.");
+  const documents=documentRows_().filter(r=>r.status===status)
+    .sort((a,b)=>String(b.updatedAt||b.uploadedAt).localeCompare(String(a.updatedAt||a.uploadedAt)))
+    .map(documentMeta_);
+  return {ok:true,documents:documents};
+}
+function getDocument_(actor,data){
+  documentActor_(actor,false);
+  const found=findDocument_(String(data.documentId||""));
+  if(found.row.status!=="active" && actor.role!=="HRD") throw new Error("Dokumen tidak tersedia.");
+  return {ok:true,document:documentMeta_(found.row)};
+}
+function downloadDocument_(actor,data){
+  documentActor_(actor,false);
+  const found=findDocument_(String(data.documentId||"")),row=found.row;
+  if(row.status!=="active" && actor.role!=="HRD") throw new Error("Dokumen arsip tidak dapat diakses.");
+  const file=DriveApp.getFileById(String(row.fileId||""));
+  if(file.isTrashed()) throw new Error("File dokumen tidak tersedia.");
+  const blob=file.getBlob(),bytes=blob.getBytes();
+  if(bytes.length>DOCUMENT_MAX_BYTES_) throw new Error("File melebihi batas unduhan.");
+  auditEvent_(actor,"DOCUMENT_DOWNLOAD","document",row.documentId,"Unduh dokumen: "+row.title);
+  return {ok:true,fileName:row.fileName,mimeType:row.mimeType,base64:Utilities.base64Encode(bytes)};
+}
+function uploadDocument_(actor,data){
+  documentActor_(actor,true);
+  const title=str_(data.title,180),description=multiline_(data.description,1000)||"",category=String(data.category||"");
+  if(!title) throw new Error("Judul dokumen wajib diisi.");
+  if(DOCUMENT_CATEGORIES_.indexOf(category)<0) throw new Error("Kategori dokumen tidak valid.");
+  const file=documentFile_(data);
+  return withLock_(()=>{
+  const now=new Date().toISOString(),id=newId_("DOC");
+  let driveFile=null;
+  try{
+    driveFile=saveDocumentFile_(file);
+    const row={documentId:id,title:title,description:description,category:category,fileId:driveFile.getId(),
+      fileName:file.name,mimeType:file.mime,fileSize:file.size,status:"active",
+      uploadedBy:actor.name,uploadedAt:now,updatedAt:now,archivedAt:"",version:1};
+    const sh=getSheet_("Documents");
+    sh.appendRow(HEADERS.Documents.map(h=>toCell_(row[h])));
+    auditEvent_(actor,"DOCUMENT_UPLOAD","document",id,"Unggah dokumen: "+title);
+    return {ok:true,document:documentMeta_(row)};
+  }catch(err){if(driveFile){try{driveFile.setTrashed(true);}catch(cleanup){}}throw err;}
+  });
+}
+function updateDocument_(actor,data){
+  documentActor_(actor,true);
+  const title=str_(data.title,180),description=multiline_(data.description,1000)||"",category=String(data.category||"");
+  if(!title) throw new Error("Judul dokumen wajib diisi.");
+  if(DOCUMENT_CATEGORIES_.indexOf(category)<0) throw new Error("Kategori dokumen tidak valid.");
+  return withLock_(()=>{
+    const found=findDocument_(String(data.documentId||"")),row=found.row;
+    if(row.status!=="active") throw new Error("Pulihkan dokumen sebelum mengedit.");
+    row.title=title;row.description=description;row.category=category;row.updatedAt=new Date().toISOString();
+    writeDocumentRows_(found.rows);
+    auditEvent_(actor,"DOCUMENT_UPDATE","document",row.documentId,"Informasi dokumen diperbarui: "+title);
+    return {ok:true,document:documentMeta_(row)};
+  });
+}
+function replaceDocument_(actor,data){
+  documentActor_(actor,true);
+  const file=documentFile_(data);
+  return withLock_(()=>{
+    const found=findDocument_(String(data.documentId||"")),row=found.row;
+    if(row.status!=="active") throw new Error("Pulihkan dokumen sebelum mengganti file.");
+    let nextFile=null;
+    try{
+      nextFile=saveDocumentFile_(file);
+      const oldFileId=row.fileId;
+      row.fileId=nextFile.getId();row.fileName=file.name;row.mimeType=file.mime;row.fileSize=file.size;
+      row.version=(Number(row.version)||1)+1;row.updatedAt=new Date().toISOString();
+      writeDocumentRows_(found.rows);
+      // File versi lama tetap PRIVATE dan dipertahankan sebagai riwayat.
+      auditEvent_(actor,"DOCUMENT_REPLACE","document",row.documentId,"File dokumen diganti; versi "+row.version);
+      return {ok:true,document:documentMeta_(row),previousFileRetained:!!oldFileId};
+    }catch(err){if(nextFile){try{nextFile.setTrashed(true);}catch(cleanup){}}throw err;}
+  });
+}
+function archiveDocument_(actor,data){
+  documentActor_(actor,true);
+  return withLock_(()=>{
+    const found=findDocument_(String(data.documentId||"")),row=found.row;
+    if(row.status!=="active") throw new Error("Dokumen sudah diarsipkan.");
+    row.status="archived";row.archivedAt=new Date().toISOString();row.updatedAt=row.archivedAt;
+    writeDocumentRows_(found.rows);
+    auditEvent_(actor,"DOCUMENT_ARCHIVE","document",row.documentId,"Dokumen diarsipkan: "+row.title);
+    return {ok:true,document:documentMeta_(row)};
+  });
+}
+function restoreDocument_(actor,data){
+  documentActor_(actor,true);
+  return withLock_(()=>{
+    const found=findDocument_(String(data.documentId||"")),row=found.row;
+    if(row.status!=="archived") throw new Error("Dokumen bukan arsip.");
+    row.status="active";row.archivedAt="";row.updatedAt=new Date().toISOString();
+    writeDocumentRows_(found.rows);
+    auditEvent_(actor,"DOCUMENT_RESTORE","document",row.documentId,"Dokumen dipulihkan: "+row.title);
+    return {ok:true,document:documentMeta_(row)};
+  });
+}
+
 function doPost(e){
   try{
     const raw=(e.postData && e.postData.contents) || "{}";
@@ -1513,6 +1696,23 @@ function doPost(e){
     switch(action){
       case "getAll":
         return jsonResponse_(getAllFor_(actor));
+
+      case "getDocuments":
+        return jsonResponse_(getDocuments_(actor,data));
+      case "getDocument":
+        return jsonResponse_(getDocument_(actor,data));
+      case "downloadDocument":
+        return jsonResponse_(downloadDocument_(actor,data));
+      case "uploadDocument":
+        return jsonResponse_(uploadDocument_(actor,data));
+      case "updateDocument":
+        return jsonResponse_(updateDocument_(actor,data));
+      case "replaceDocument":
+        return jsonResponse_(replaceDocument_(actor,data));
+      case "archiveDocument":
+        return jsonResponse_(archiveDocument_(actor,data));
+      case "restoreDocument":
+        return jsonResponse_(restoreDocument_(actor,data));
 
       case "getPhoto":
         return jsonResponse_(getPhoto_(actor,data));

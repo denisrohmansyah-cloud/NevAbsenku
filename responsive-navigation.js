@@ -18,7 +18,7 @@
       {page:"hrd-dashboard",label:"Dashboard",short:"Dashboard",icon:"fa-chart-line"},
       {page:"staff-recap",label:"Anggota",short:"Anggota",icon:"fa-users"},
       {page:"hrd-permit",label:"Persetujuan",short:"Setuju",icon:"fa-clipboard-check"},
-      {disabled:true,label:"Pusat Dokumen",short:"Dokumen",icon:"fa-folder-open",hint:"Modul Pusat Dokumen belum tersedia"},
+      {page:"documents",label:"Pusat Dokumen",short:"Dokumen",icon:"fa-folder-open"},
       {action:"more",label:"Lainnya",short:"Lainnya",icon:"fa-ellipsis"}
     ],
     "KOOR KP":[

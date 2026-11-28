@@ -32,7 +32,7 @@ for(const match of allowBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([^\]]*)\]/g)){
 
 const expected={
   "STAF":["staf-dashboard","staf-calendar","staf-scan","staf-history"],
-  "HRD":["hrd-dashboard","staff-recap","hrd-permit"],
+  "HRD":["hrd-dashboard","staff-recap","hrd-permit","documents"],
   "KOOR KP":["koor-dashboard","koor-qr","koor-attendance","staff-recap"]
 };
 
@@ -54,7 +54,7 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
     assert.ok(staticPage || dynamicPage,"Missing static/dynamic page section for "+page);
     assert.ok(sidebarPages.includes(page),"Bottom route "+page+" must exist in "+role+" sidebar");
   }
-  assert.equal((sidebarRole[1].match(/menuDisabledItem\("fa-folder-open","Pusat Dokumen"/g)||[]).length,1,role+" must expose the reserved document entry as disabled");
+  assert.match(sidebarRole[1],/menuItem\("documents","fa-folder-open","Pusat Dokumen"\)/,role+" must expose an active document-center route");
   for(const page of sidebarPages){
     assert.ok(allowedByRole.get(role).has(page),role+" sidebar contains unauthorized route "+page);
     const staticPage=html.includes('id="page-'+page+'"');
@@ -67,10 +67,10 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
 }
 assert.equal(rolesChecked,3,"All supported roles must have bottom navigation");
 
-assert.match(nav,/\{disabled:true,label:"Pusat Dokumen"/,"HRD document-center slot must be visibly disabled");
-assert.match(html,/menuDisabledItem\("fa-folder-open","Pusat Dokumen"/,"HRD sidebar must explain the unavailable document module");
+assert.match(nav,/\{page:"documents",label:"Pusat Dokumen"/,"HRD document-center slot must be enabled");
+assert.match(html,/menuItem\("documents","fa-folder-open","Pusat Dokumen"/,"Role sidebars must expose the document center");
 assert.doesNotMatch(html,/id="page-document-center"/,"Do not create a fake document page");
-assert.doesNotMatch(backend,/action\s*===\s*["'](?:get|list|upload|archive|delete)Documents["']/i,"Do not imply document API exists");
+assert.match(backend,/case "getDocuments"/,"Document API must be implemented in the backend");
 
 assert.match(nav,/window\.showPage\(item\.page\)/,"Page buttons must reuse showPage()");
 assert.match(nav,/window\.toggleSidebar\(\)/,"More must open the existing sidebar");
