@@ -171,9 +171,7 @@ try{
         assert.ok(await page.locator("#reader").count()>0,"STAF scan page should retain QR reader container");
       }
 
-      if(entry.role==="HRD"){
-        assert.equal(await page.locator('#sidebarMenu .menu-item:disabled').filter({hasText:"Pusat Dokumen"}).count(),1,"HRD document slot should be visibly disabled until implementation");
-      }
+      assert.equal(await page.locator('#sidebarMenu .menu-item:disabled').filter({hasText:"Pusat Dokumen"}).count(),1,entry.role+" document entry should stay visible but disabled until implementation");
 
       // Logout must remove private navigation; the next role gets a fresh menu.
       await page.evaluate(()=>logout());
