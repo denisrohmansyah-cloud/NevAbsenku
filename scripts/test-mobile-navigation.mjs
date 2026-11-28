@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const nav=readFileSync(new URL("../responsive-navigation.js",import.meta.url),"utf8");
 const css=readFileSync(new URL("../mobile-navigation.css",import.meta.url),"utf8");
+const evaluations=readFileSync(new URL("../staff-evaluation.js",import.meta.url),"utf8");
 
 assert.match(html,/href="mobile-navigation\.css"/,"Mobile navigation stylesheet must be loaded");
 assert.match(html,/src="responsive-navigation\.js\?v=\d+"/,"Mobile navigation script must be loaded by the app");
@@ -28,7 +29,9 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
   assert.ok(allowedByRole.has(role),`Role ${role} must have an access list in showPage()`);
   for(const page of directPages){
     assert.ok(allowedByRole.get(role).has(page),`${role} bottom navigation contains unauthorized route ${page}`);
-    assert.ok(html.includes(`id="page-${page}"`),`Missing page section for ${page}`);
+    const staticPage=html.includes(`id="page-${page}"`);
+    const dynamicPage=evaluations.includes(`section.id="page-${page}"`);
+    assert.ok(staticPage || dynamicPage,`Missing static/dynamic page section for ${page}`);
   }
   assert.match(match[2],/action:"more"/,`${role} must provide the More entry`);
   rolesChecked++;
