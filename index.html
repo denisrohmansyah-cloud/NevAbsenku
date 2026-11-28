@@ -1659,8 +1659,44 @@ APP
             ================================================= -->
 
             <section id="page-staf-dashboard" class="page">
-
-                <div class="welcome">
+  <div class="staff-mobile-home" aria-label="Beranda staf">
+    <section class="staff-mobile-hero">
+      <div class="staff-mobile-identity">
+        <div class="staff-mobile-avatar" id="staffMobileAvatar" aria-hidden="true">S</div>
+        <div class="staff-mobile-greeting">
+          <strong>Halo, <span id="staffMobileName">Staf</span> 👋</strong>
+          <span id="staffMobileMeta">STAF</span>
+        </div>
+      </div>
+      <button class="staff-mobile-notify" type="button" aria-label="Buka surat peringatan" onclick="showPage('my-warning')"><i class="fa-regular fa-bell"></i></button>
+    </section>
+    <section class="staff-mobile-schedule">
+      <div class="staff-mobile-section-heading"><div><h3>Jadwal Hari Ini</h3><p id="staffMobileDate">Memuat tanggal…</p></div><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></div>
+      <div id="staffTodaySchedule" class="staff-mobile-schedule-content" aria-live="polite"><div class="staff-mobile-empty">Memuat jadwal…</div></div>
+    </section>
+    <section class="staff-mobile-feature-section">
+      <div class="staff-mobile-section-heading"><div><h3>Fitur Aplikasi</h3><p>Akses cepat kebutuhan staf</p></div></div>
+      <div class="staff-mobile-feature-grid">
+        <button type="button" class="staff-mobile-feature" onclick="showPage('staf-scan')"><span class="feature-icon feature-red"><i class="fa-solid fa-qrcode"></i></span><b>Presensi</b></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('documents')"><span class="feature-icon feature-purple"><i class="fa-solid fa-book-open"></i></span><b>AD/ART</b><small>Dokumen Peraturan</small></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('staf-permit')"><span class="feature-icon feature-red"><i class="fa-solid fa-briefcase-medical"></i></span><b>Izin / Sakit</b></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('my-warning')"><span class="feature-icon feature-orange"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Surat Peringatan</b></button>
+        <button type="button" class="staff-mobile-feature staff-mobile-feature-pending" type="button" disabled aria-disabled="true" title="Aspirasi akan diimplementasikan pada tahap berikutnya"><span class="feature-icon feature-blue"><i class="fa-regular fa-comment-dots"></i></span><b>Aspirasi</b><small>Tahap berikutnya</small></button>
+        <button type="button" class="staff-mobile-feature" onclick="staffOpenMore()"><span class="feature-icon feature-slate"><i class="fa-solid fa-grip"></i></span><b>Lainnya</b></button>
+      </div>
+    </section>
+    <section class="staff-mobile-recent">
+      <div class="staff-mobile-section-heading"><div><h3>Aktivitas Terbaru</h3><p>Ringkasan kehadiran Anda</p></div><button type="button" onclick="showPage('staf-history')">Lihat semua <i class="fa-solid fa-chevron-right"></i></button></div>
+      <div class="staff-mobile-stats">
+        <div><strong id="mobileStafTotalHadir">0</strong><span>Hadir</span></div>
+        <div><strong id="mobileStafTotalIzin">0</strong><span>Izin</span></div>
+        <div><strong id="mobileStafTotalSakit">0</strong><span>Sakit</span></div>
+      </div>
+      <div id="mobileStafRecentAttendance"></div>
+    </section>
+  </div>
+  <div class="staff-desktop-dashboard">
+<div class="welcome">
 
                     <h1>
                         Halo, <span id="welcomeName">Staf</span> 👋
@@ -1831,14 +1867,11 @@ APP
 
                 </div>
 
-            </section>
+            
+  </div>
+</section>
 
-
-            <!-- =================================================
-            STAF SCAN
-            ================================================= -->
-
-            <section id="page-staf-scan" class="page">
+<section id="page-staf-scan" class="page">
 
                 <div class="section-card scanner-container">
 
