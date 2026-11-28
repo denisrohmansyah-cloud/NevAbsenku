@@ -31,7 +31,7 @@ for(const match of allowBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([^\]]*)\]/g)){
 }
 
 const expected={
-  "STAF":["staf-dashboard","staf-calendar","staf-scan","staf-history"],
+  "STAF":["staf-dashboard","staf-calendar","staf-scan","staf-history","staf-profile"],
   "HRD":["hrd-dashboard","staff-recap","hrd-permit","documents"],
   "KOOR KP":["koor-dashboard","koor-qr","koor-attendance","staff-recap"]
 };
@@ -62,7 +62,12 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
     assert.ok(staticPage || dynamicPage,"Sidebar route "+page+" has no real target");
   }
   assert.deepEqual(directPages,expected[role],role+" bottom navigation priority changed unexpectedly");
-  assert.match(body,/action:"more"/,role+" must provide More navigation");
+  if(role==="STAF"){
+    assert.match(body,/page:"staf-profile",label:"Profil"/,"STAF footer must link to the profile page");
+    assert.doesNotMatch(body,/action:"more"/,"STAF footer must not show More");
+  }else{
+    assert.match(body,/action:"more"/,role+" must provide More navigation");
+  }
   rolesChecked++;
 }
 assert.equal(rolesChecked,3,"All supported roles must have bottom navigation");
