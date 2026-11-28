@@ -1,145 +1,154 @@
-/* NEV Absenku — navigasi mobile berbasis role.
- * Aksi halaman tetap melewati showPage() agar validasi akses lama tetap berlaku.
+/* NEV Absenku — responsive navigation.
+ * One mobile navigation instance; page transitions always use showPage().
+ * No auth replacement, no data access, no polling and no repeated observers.
  */
 (function(){
   "use strict";
 
+  const MOBILE_QUERY="(max-width: 800px)";
   const NAV={
     "STAF":[
-      {page:"staf-dashboard",label:"Home",icon:"fa-house"},
-      {page:"staf-calendar",label:"Kalender",icon:"fa-calendar-days"},
-      {page:"staf-scan",label:"Scan QR",icon:"fa-qrcode"},
-      {page:"staf-history",label:"Riwayat",icon:"fa-clock-rotate-left"},
-      {action:"more",label:"Lainnya",icon:"fa-ellipsis"}
+      {page:"staf-dashboard",label:"Dashboard",short:"Home",icon:"fa-house"},
+      {page:"staf-calendar",label:"Kalender",short:"Kalender",icon:"fa-calendar-days"},
+      {page:"staf-scan",label:"Scan QR",short:"Scan QR",icon:"fa-qrcode"},
+      {page:"staf-history",label:"Riwayat",short:"Riwayat",icon:"fa-clock-rotate-left"},
+      {action:"more",label:"Lainnya",short:"Lainnya",icon:"fa-ellipsis"}
     ],
     "HRD":[
-      {page:"hrd-dashboard",label:"Home",icon:"fa-house"},
-      {page:"staff-recap",label:"Anggota",icon:"fa-users"},
-      {page:"hrd-permit",label:"Persetujuan",icon:"fa-clipboard-check"},
-      {page:"hrd-qr",label:"QR",icon:"fa-qrcode"},
-      {action:"more",label:"Lainnya",icon:"fa-ellipsis"}
+      {page:"hrd-dashboard",label:"Dashboard",short:"Dashboard",icon:"fa-chart-line"},
+      {page:"staff-recap",label:"Anggota",short:"Anggota",icon:"fa-users"},
+      {page:"hrd-permit",label:"Persetujuan",short:"Setuju",icon:"fa-clipboard-check"},
+      {disabled:true,label:"Pusat Dokumen",short:"Dokumen",icon:"fa-folder-open",hint:"Modul Pusat Dokumen belum tersedia"},
+      {action:"more",label:"Lainnya",short:"Lainnya",icon:"fa-ellipsis"}
     ],
     "KOOR KP":[
-      {page:"koor-dashboard",label:"Home",icon:"fa-house"},
-      {page:"koor-qr",label:"QR",icon:"fa-qrcode"},
-      {page:"koor-attendance",label:"Absensi",icon:"fa-clipboard-list"},
-      {page:"staff-recap",label:"Anggota",icon:"fa-users"},
-      {action:"more",label:"Lainnya",icon:"fa-ellipsis"}
+      {page:"koor-dashboard",label:"Dashboard",short:"Dashboard",icon:"fa-house"},
+      {page:"koor-qr",label:"Buat QR",short:"QR",icon:"fa-qrcode"},
+      {page:"koor-attendance",label:"Absensi",short:"Absensi",icon:"fa-clipboard-list"},
+      {page:"staff-recap",label:"Anggota",short:"Anggota",icon:"fa-users"},
+      {action:"more",label:"Lainnya",short:"Lainnya",icon:"fa-ellipsis"}
     ]
   };
 
   let navEl=null;
   let scrimEl=null;
-  let lastRole=null;
+  let renderedRole=null;
+  let escapeBound=false;
 
-  function currentRole(){
+  function getRole(){
     const app=document.getElementById("app");
     const role=app && app.dataset.role;
-    return role && NAV[role] ? role : null;
+    return role && Object.prototype.hasOwnProperty.call(NAV,role) ? role : null;
   }
 
-  function activePageId(){
+  function isAppVisible(){
+    const app=document.getElementById("app");
+    return !!(app && !app.classList.contains("hidden") && getComputedStyle(app).display!=="none");
+  }
+
+  function isMobile(){
+    return window.matchMedia ? window.matchMedia(MOBILE_QUERY).matches : window.innerWidth<=800;
+  }
+
+  function activePage(){
     const page=document.querySelector(".page.active");
     return page ? page.id.replace(/^page-/,"") : "";
   }
 
-  function appIsVisible(){
-    const app=document.getElementById("app");
-    return !!(app && !app.classList.contains("hidden") &&
-      getComputedStyle(app).display!=="none");
-  }
-
-  function isMobile(){
-    return window.matchMedia ? window.matchMedia("(max-width: 800px)").matches : window.innerWidth<=800;
-  }
-
   function ensureElements(){
     if(!navEl){
-      navEl=document.createElement("nav");
-      navEl.id="nevBottomNav";
-      navEl.setAttribute("aria-label","Navigasi utama");
-      document.body.appendChild(navEl);
+      navEl=document.getElementById("nevBottomNav");
+      if(!navEl){
+        navEl=document.createElement("nav");
+        navEl.id="nevBottomNav";
+        navEl.setAttribute("aria-label","Navigasi utama");
+        document.body.appendChild(navEl);
+      }
     }
+
     if(!scrimEl){
-      scrimEl=document.createElement("button");
-      scrimEl.type="button";
-      scrimEl.id="nevSidebarScrim";
-      scrimEl.className="nev-sidebar-scrim";
-      scrimEl.setAttribute("aria-label","Tutup menu navigasi");
-      scrimEl.hidden=true;
-      scrimEl.addEventListener("click",()=>window.toggleSidebar && window.toggleSidebar(false));
-      document.body.appendChild(scrimEl);
-    }
-  }
-
-  function closeForLogout(){
-    if(navEl) navEl.hidden=true;
-    if(scrimEl) scrimEl.hidden=true;
-    document.body.classList.remove("nev-mobile-nav-active","nev-sidebar-open");
-  }
-
-  function render(){
-    const role=currentRole();
-    if(!role || !NAV[role] || !appIsVisible()){
-      closeForLogout();
-      return;
+      scrimEl=document.getElementById("nevSidebarScrim");
+      if(!scrimEl){
+        scrimEl=document.createElement("button");
+        scrimEl.type="button";
+        scrimEl.id="nevSidebarScrim";
+        scrimEl.className="nev-sidebar-scrim";
+        scrimEl.setAttribute("aria-label","Tutup menu navigasi");
+        scrimEl.hidden=true;
+        document.body.appendChild(scrimEl);
+      }
+      scrimEl.addEventListener("click",closeSidebar,{once:false});
     }
 
-    ensureElements();
-    navEl.hidden=false;
-    document.body.classList.add("nev-mobile-nav-active");
-
-    if(lastRole!==role){
-      navEl.replaceChildren();
-      NAV[role].forEach(item=>{
-        const button=document.createElement("button");
-        button.type="button";
-        button.className="nev-nav-item";
-        button.dataset.page=item.page || "";
-        button.innerHTML='<i class="fa-solid '+item.icon+'" aria-hidden="true"></i><span></span>';
-        button.querySelector("span").textContent=item.label;
-
-        if(item.action==="more"){
-          button.setAttribute("aria-controls","sidebar");
-          button.setAttribute("aria-haspopup","true");
-          button.addEventListener("click",()=>{
-            if(typeof window.toggleSidebar==="function") window.toggleSidebar();
-          });
-        }else{
-          button.addEventListener("click",()=>{
-            if(item.page && typeof window.showPage==="function") window.showPage(item.page);
-          });
-        }
-        navEl.appendChild(button);
+    if(!escapeBound){
+      document.addEventListener("keydown",event=>{
+        if(event.key==="Escape" && document.getElementById("sidebar")?.classList.contains("open")) closeSidebar();
       });
-      lastRole=role;
+      escapeBound=true;
     }
+  }
 
-    updateActive();
-    syncSidebar();
+  function closeSidebar(){
+    if(typeof window.toggleSidebar==="function") window.toggleSidebar(false);
+  }
+
+  function createButton(item){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="nev-nav-item";
+    button.setAttribute("aria-label",item.label);
+    button.innerHTML='<i class="fa-solid '+item.icon+'" aria-hidden="true"></i><span></span>';
+    button.querySelector("span").textContent=item.short || item.label;
+
+    if(item.page){
+      button.dataset.page=item.page;
+      button.addEventListener("click",()=>{
+        if(typeof window.showPage==="function") window.showPage(item.page);
+      });
+    }else if(item.action==="more"){
+      button.dataset.action="more";
+      button.setAttribute("aria-controls","sidebar");
+      button.setAttribute("aria-haspopup","true");
+      button.addEventListener("click",()=>{
+        if(typeof window.toggleSidebar==="function") window.toggleSidebar();
+      });
+    }else if(item.disabled){
+      button.disabled=true;
+      button.classList.add("is-disabled");
+      button.title=item.hint || item.label+" belum tersedia";
+      button.setAttribute("aria-disabled","true");
+    }
+    return button;
+  }
+
+  function renderRole(role){
+    if(renderedRole===role) return;
+    navEl.replaceChildren();
+    NAV[role].forEach(item=>navEl.appendChild(createButton(item)));
+    renderedRole=role;
   }
 
   function updateActive(){
     if(!navEl) return;
-    const page=activePageId();
-    const pageButtons=Array.from(navEl.querySelectorAll(".nev-nav-item[data-page]"));
-    const directActive=pageButtons.some(button=>button.dataset.page===page);
-    const moreActive=!!page && !directActive;
-
-    pageButtons.forEach(button=>{
-      const active=!!button.dataset.page && button.dataset.page===page;
+    const page=activePage();
+    let direct=false;
+    navEl.querySelectorAll(".nev-nav-item[data-page]").forEach(button=>{
+      const active=!!page && button.dataset.page===page;
       button.classList.toggle("is-active",active);
-      if(active) button.setAttribute("aria-current","page");
-      else button.removeAttribute("aria-current");
+      if(active){
+        button.setAttribute("aria-current","page");
+        direct=true;
+      }else button.removeAttribute("aria-current");
     });
 
-    const more=navEl.querySelector('.nev-nav-item[aria-controls="sidebar"]');
+    const more=navEl.querySelector('.nev-nav-item[data-action="more"]');
     if(more){
       const sidebar=document.getElementById("sidebar");
-      const expanded=!!(sidebar && sidebar.classList.contains("open"));
-      more.classList.toggle("is-active",moreActive || expanded);
-      more.setAttribute("aria-expanded",String(expanded));
-      if(moreActive) more.setAttribute("aria-current","page");
+      const open=!!(sidebar && sidebar.classList.contains("open"));
+      const morePage=!!page && !direct;
+      more.classList.toggle("is-active",open || morePage);
+      more.setAttribute("aria-expanded",String(open));
+      if(morePage) more.setAttribute("aria-current","page");
       else more.removeAttribute("aria-current");
     }
   }
@@ -147,57 +156,58 @@
   function syncSidebar(){
     const sidebar=document.getElementById("sidebar");
     const open=!!(sidebar && sidebar.classList.contains("open"));
-    const mobile=open && isMobile() && appIsVisible();
-    if(scrimEl) scrimEl.hidden=!mobile;
+    const mobileOpen=open && isMobile() && isAppVisible();
+    if(scrimEl) scrimEl.hidden=!mobileOpen;
+
     const trigger=document.querySelector(".mobile-menu");
-    if(trigger) trigger.setAttribute("aria-expanded",String(open));
-    document.body.classList.toggle("nev-sidebar-open",mobile);
+    if(trigger){
+      trigger.setAttribute("aria-expanded",String(open));
+      trigger.setAttribute("aria-label",open ? "Tutup menu navigasi" : "Buka menu navigasi");
+    }
+
+    document.body.classList.toggle("nev-sidebar-open",mobileOpen);
     updateActive();
   }
 
-  function observe(){
+  function sync(){
     ensureElements();
-    const observer=new MutationObserver(records=>{
-      let shouldRender=false;
-      for(const record of records){
-        if(record.type==="attributes" && record.target.id==="sidebar"){
-          syncSidebar();
-        }else if(record.type==="attributes" && record.target.id==="app"){
-          shouldRender=true;
-        }else if(record.type==="childList"){
-          shouldRender=true;
-        }else if(record.type==="attributes" && record.target.classList &&
-          (record.target.classList.contains("page") || record.target.classList.contains("active"))){
-          updateActive();
-        }
-      }
-      if(shouldRender) render();
-    });
-    observer.observe(document.body,{
-      subtree:true,childList:true,attributes:true,
-      attributeFilter:["class","style"]
-    });
+    const role=getRole();
+    if(!role || !isAppVisible()){
+      navEl.hidden=true;
+      scrimEl.hidden=true;
+      document.body.classList.remove("nev-mobile-nav-active","nev-sidebar-open");
+      renderedRole=null;
+      return;
+    }
 
-    window.addEventListener("resize",()=>{
-      if(!isMobile() && window.toggleSidebar) window.toggleSidebar(false);
-      render();
-    },{passive:true});
-    window.addEventListener("pageshow",render);
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape" && document.getElementById("sidebar")?.classList.contains("open")){
-        window.toggleSidebar && window.toggleSidebar(false);
-      }
-    });
-
-    window.nevUpdateMobileNavigation=updateActive;
-    window.nevRenderMobileNavigation=render;
-    window.nevSyncSidebar=syncSidebar;
-
-    render();
-    // Fallback for auth/session restore paths that update currentUser without DOM changes.
-    window.setInterval(render,1500);
+    renderRole(role);
+    navEl.hidden=!isMobile();
+    document.body.classList.toggle("nev-mobile-nav-active",isMobile());
+    syncSidebar();
+    updateActive();
   }
 
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",observe,{once:true});
-  else observe();
+  function logout(){
+    if(navEl) navEl.hidden=true;
+    if(scrimEl) scrimEl.hidden=true;
+    document.body.classList.remove("nev-mobile-nav-active","nev-sidebar-open");
+    renderedRole=null;
+  }
+
+  function onResize(){
+    if(!isMobile() && typeof window.toggleSidebar==="function") window.toggleSidebar(false);
+    sync();
+  }
+
+  function init(){
+    ensureElements();
+    window.nevNavigationSync=sync;
+    window.nevNavigationLogout=logout;
+    window.addEventListener("resize",onResize,{passive:true});
+    window.addEventListener("pageshow",sync);
+    sync();
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
 })();
