@@ -1616,6 +1616,10 @@ APP
 
                 <button
                     class="mobile-menu"
+                    type="button"
+                    aria-label="Buka menu navigasi"
+                    aria-controls="sidebar"
+                    aria-expanded="false"
                     onclick="toggleSidebar()">
 
                     <i class="fa-solid fa-bars"></i>
@@ -4513,6 +4517,8 @@ function logout(){
         }
     }catch(e){}
     currentUser=null;
+    toggleSidebar(false);
+    if(typeof window.nevRenderMobileNavigation==="function") window.nevRenderMobileNavigation();
     localStorage.removeItem("nev_current_user");
     localStorage.removeItem("nev_auth_token");
     localStorage.removeItem("nev_last_page");
@@ -4528,48 +4534,64 @@ SIDEBAR
 ========================================================= */
 
 function buildSidebar(){
-    const menu = document.getElementById("sidebarMenu");
+    const menu=document.getElementById("sidebarMenu");
+    if(!menu || !currentUser) return;
     let html="";
 
     if(currentUser.role==="STAF"){
         html+=menuTitle("MENU UTAMA");
-        html+=menuItem("staf-dashboard", "fa-house", "Dashboard");
-        html+=menuItem("staf-scan", "fa-qrcode", "Scan QR Absensi");
-        html+=menuItem("staf-calendar", "fa-calendar-days", "Kalender");
-        html+=menuItem("staf-history", "fa-clock-rotate-left", "Riwayat Absensi");
-        html+=menuItem("staf-permit", "fa-file-medical", "Izin/Sakit");
-        html+=menuItem("staff-evaluation", "fa-star", "Penilaian Saya");
-        html+=menuItem("my-warning", "fa-envelope-open-text", "Surat Peringatan");
+        html+=menuItem("staf-dashboard","fa-house","Dashboard");
+        html+=menuItem("staf-scan","fa-qrcode","Scan QR Absensi");
+        html+=menuTitle("AKTIVITAS");
+        html+=menuItem("staf-calendar","fa-calendar-days","Kalender");
+        html+=menuItem("staf-history","fa-clock-rotate-left","Riwayat Absensi");
+        html+=menuItem("staf-permit","fa-file-medical","Izin / Sakit");
+        html+=menuTitle("INFORMASI SAYA");
+        html+=menuItem("staff-evaluation","fa-star","Penilaian Saya");
+        html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
+        html+=menuTitle("AKUN");
+        html+=menuItem("settings","fa-user-gear","Pengaturan");
     }
 
     if(currentUser.role==="HRD"){
-        html+=menuTitle("HRD");
-        html+=menuItem("hrd-dashboard", "fa-chart-line", "Dashboard");
-        html+=menuItem("hrd-qr", "fa-qrcode", "Buat QR Absensi");
-        html+=menuItem("staff-recap", "fa-user-check", "Rekap per Staf");
-        html+=menuItem("hrd-permit", "fa-file-medical", "Persetujuan Izin/Sakit");
-        html+=menuItem("hrd-warning", "fa-triangle-exclamation", "Surat Peringatan (SP)");
-        html+=menuItem("hrd-location", "fa-location-dot", "Lokasi & Radius");
-        html+=menuItem("staff-evaluation", "fa-star-half-stroke", "Penilaian Staf");
+        html+=menuTitle("MENU UTAMA");
+        html+=menuItem("hrd-dashboard","fa-chart-line","Dashboard");
+        html+=menuItem("hrd-qr","fa-qrcode","Buat QR Absensi");
+        html+=menuTitle("PENGELOLAAN");
+        html+=menuItem("staff-recap","fa-user-check","Rekap per Staf");
+        html+=menuItem("hrd-permit","fa-file-medical","Persetujuan Izin / Sakit");
+        html+=menuItem("hrd-warning","fa-triangle-exclamation","Surat Peringatan (SP)");
+        html+=menuItem("hrd-location","fa-location-dot","Lokasi & Radius");
+        html+=menuItem("staff-evaluation","fa-star-half-stroke","Penilaian Staf");
+        html+=menuTitle("ADMINISTRASI");
+        html+=menuItem("users","fa-users-gear","Manajemen Akun");
+        html+=menuItem("settings","fa-user-gear","Pengaturan");
     }
 
     if(currentUser.role==="KOOR KP"){
-        html+=menuTitle("KOOR KP");
-        html+=menuItem("koor-dashboard", "fa-house", "Dashboard");
-        html+=menuItem("koor-qr", "fa-qrcode", "Buat QR Ngoprek");
-        html+=menuItem("koor-attendance", "fa-clipboard-check", "Absensi Ngoprek");
-        html+=menuItem("staff-recap", "fa-user-check", "Rekap per Staf");
-        html+=menuItem("staff-evaluation", "fa-star-half-stroke", "Penilaian Staf");
-        html+=menuItem("koor-permit", "fa-file-medical", "Persetujuan Izin/Sakit");
-        html+=menuItem("my-warning", "fa-envelope-open-text", "Surat Peringatan");
+        html+=menuTitle("MENU UTAMA");
+        html+=menuItem("koor-dashboard","fa-house","Dashboard");
+        html+=menuItem("koor-qr","fa-qrcode","Buat QR Ngoprek");
+        html+=menuTitle("PENGELOLAAN DIVISI");
+        html+=menuItem("koor-attendance","fa-clipboard-check","Absensi Ngoprek");
+        html+=menuItem("staff-recap","fa-user-check","Rekap per Staf");
+        html+=menuItem("staff-evaluation","fa-star-half-stroke","Penilaian Staf");
+        html+=menuItem("koor-permit","fa-file-medical","Persetujuan Izin / Sakit");
+        html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
+        html+=menuTitle("AKUN");
+        html+=menuItem("users","fa-users-gear","Manajemen Akun");
+        html+=menuItem("settings","fa-user-gear","Pengaturan");
     }
-
-    html+=menuTitle("AKUN");
-    if(currentUser.role==="HRD" || currentUser.role==="KOOR KP") html+=menuItem("users", "fa-users-gear", "Manajemen Akun");
-    html+=menuItem("settings", "fa-user-gear", "Pengaturan");
 
     menu.innerHTML=html;
     if(typeof updateWarningBadge==="function") updateWarningBadge();
+    const active=document.querySelector(".page.active");
+    menu.querySelectorAll(".menu-item").forEach(item=>{
+        const selected=!!active && item.dataset.page===active.id.replace(/^page-/,"");
+        item.classList.toggle("active",selected);
+        if(selected) item.setAttribute("aria-current","page");
+        else item.removeAttribute("aria-current");
+    });
 }
 
 function menuTitle(title){
@@ -4577,7 +4599,7 @@ function menuTitle(title){
 }
 
 function menuItem(page,icon,label){
-    return `<div class="menu-item" data-page="${page}" onclick="showPage('${page}')"><i class="fa-solid ${icon}"></i><span>${label}</span></div>`;
+    return `<button type="button" class="menu-item" data-page="${page}" onclick="showPage('${page}')"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></button>`;
 }
 
 
@@ -4606,7 +4628,10 @@ function showPage(page){
     target.classList.add("active");
 
     document.querySelectorAll(".menu-item").forEach(item=>{
-        item.classList.toggle("active", item.dataset.page===page);
+        const active=item.dataset.page===page;
+        item.classList.toggle("active",active);
+        if(active) item.setAttribute("aria-current","page");
+        else item.removeAttribute("aria-current");
     });
 
     const titles={
@@ -4634,7 +4659,7 @@ function showPage(page){
 
     document.getElementById("pageTitle").textContent=titles[page] || "NEV Absenku";
     document.getElementById("pageSubtitle").textContent=currentUser.role+" • NEV Absenku";
-    document.getElementById("sidebar").classList.remove("open");
+    toggleSidebar(false);
     if(typeof window.nevUpdateMobileNavigation==="function") window.nevUpdateMobileNavigation();
 
     if(page==="staf-dashboard") renderStafDashboard();
@@ -8028,6 +8053,9 @@ function consumePendingAttendance(){
     setTimeout(()=>processAttendance(obj.token, false), 150);
 }
 </script>
+
+<!-- Navigasi mobile berdasarkan role; hanya memanggil rute yang lolos validasi showPage(). -->
+<script src="responsive-navigation.js?v=3"></script>
 
 <!-- File tambahan: fitur lokasi (geofencing) & selfie capture -->
 <script src="geo-selfie.js"></script>
