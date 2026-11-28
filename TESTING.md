@@ -120,3 +120,17 @@ Checklist manual ringkas untuk setiap rilis NEV Absenku. Tandai hasil uji dan br
 - [ ] Klik tanggal menampilkan kegiatan, waktu, divisi/lokasi, dan status absensi milik staf yang login.
 - [ ] Status absensi tidak mengambil data staf lain.
 - [ ] Menu dan halaman Kegiatan tidak tampil/terakses oleh STAF.
+
+
+## Pusat Dokumen
+- [ ] HRD dapat upload PDF dan seluruh ekstensi yang diizinkan hingga batas 3 MiB; file lebih besar, ekstensi/MIME tidak sesuai ditolak.
+- [ ] Upload menyimpan file privat ke folder `NEV Absenku - Pusat Dokumen` dan metadata ke sheet `Documents`.
+- [ ] HRD dapat melihat, mencari, memfilter, mengedit metadata, mengganti file, mengarsipkan, dan memulihkan dokumen.
+- [ ] File versi lama tetap tersimpan privat setelah penggantian.
+- [ ] STAF dan KOOR KP hanya melihat, membuka, dan mengunduh dokumen aktif.
+- [ ] Request langsung STAF/KOOR KP ke upload, update, replace, archive, dan restore ditolak backend.
+- [ ] STAF/KOOR KP tidak dapat mengambil metadata atau file dokumen arsip.
+- [ ] Request tanpa token dan ID dokumen tidak valid ditolak.
+- [ ] AuditLog mencatat upload, update, replace, archive, restore, dan download tanpa token/isi file.
+- [ ] Uji desktop, tablet, dan mobile; tidak ada horizontal overflow atau modal terpotong.
+- [ ] Deploy Apps Script versi baru dan uji menggunakan akun uji untuk ketiga role.
