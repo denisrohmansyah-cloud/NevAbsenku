@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { chromium } from "playwright";
+
+const root=resolve(process.cwd());
+const mime={
+  ".html":"text/html; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8",
+  ".css":"text/css; charset=utf-8",
+  ".png":"image/png",
+  ".svg":"image/svg+xml"
+};
+
+const server=createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||"/","http://127.0.0.1");
+    const requested=decodeURIComponent(url.pathname==="/"?"/index.html":url.pathname);
+    const file=resolve(root,"."+requested);
+    if(file!==root && !file.startsWith(root+sep)){
+      res.writeHead(403).end("Forbidden");return;
+    }
+    const info=await stat(file);
+    if(!info.isFile()){res.writeHead(404).end("Not found");return}
+    const bytes=await readFile(file);
+    res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});
+    res.end(bytes);
+  }catch(e){
+    res.writeHead(404).end("Not found");
+  }
+});
+await new Promise(resolveListen=>server.listen(0,"127.0.0.1",resolveListen));
+const address=server.address();
+const baseUrl="http://127.0.0.1:"+address.port;
+
+const viewports=[
+  {width:360,height:780},
+  {width:390,height:844},
+  {width:430,height:932},
+  {width:768,height:1024},
+  {width:1024,height:768},
+  {width:1440,height:900},
+  {width:1920,height:1080}
+];
+const roles=[
+  {role:"STAF",home:"staf-dashboard",secondary:"settings",direct:"staf-calendar",forbidden:"hrd-dashboard"},
+  {role:"HRD",home:"hrd-dashboard",secondary:"settings",direct:"staff-recap",forbidden:"koor-dashboard"},
+  {role:"KOOR KP",home:"koor-dashboard",secondary:"settings",direct:"koor-qr",forbidden:"hrd-dashboard"}
+];
+
+let browser;
+const results=[];
+try{
+  browser=await chromium.launch({headless:true});
+  for(const viewport of viewports){
+    const context=await browser.newContext({viewport,permissions:[]});
+    const page=await context.newPage();
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    await page.route("**/*",route=>{
+      const url=new URL(route.request().url());
+      if(url.origin===baseUrl)return route.continue();
+      if(url.hostname==="script.google.com"){
+        return route.fulfill({
+          status:200,
+          contentType:"application/json",
+          headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS"},
+          body:JSON.stringify({ok:true,version:"responsive-qa"})
+        });
+      }
+      return route.abort();
+    });
+
+    await page.goto(baseUrl+"/index.html",{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>typeof window.showPage==="function" && typeof window.buildSidebar==="function");
+    await page.waitForTimeout(80);
+    const isMobile=viewport.width<=800;
+
+    for(const entry of roles){
+      await page.evaluate(({role,home})=>{
+        currentUser={id:"RESPONSIVE-QA-"+role.replace(/\s/g,"-"),username:"qa",name:"Responsive QA",role,division:"Network"};
+        localStorage.setItem("nev_current_user",JSON.stringify(currentUser));
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        buildSidebar();
+        updateUserUI();
+        showPage(home);
+        window.NEVNotifications?.refresh();
+      },entry);
+
+      await page.waitForFunction(role=>document.getElementById("app")?.dataset.role===role,entry.role);
+      const active=await page.locator(".page.active").getAttribute("id");
+      assert.equal(active,"page-"+entry.home,viewport.width+"px "+entry.role+" should open its own dashboard");
+
+      const mobileNav=page.locator("#nevBottomNav");
+      const navState=await mobileNav.evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,count:el.querySelectorAll(".nev-nav-item").length,rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom}})()}));
+      if(isMobile){
+        assert.equal(navState.hidden,false,viewport.width+"px "+entry.role+" mobile nav should be visible");
+        assert.equal(navState.display,"grid",viewport.width+"px "+entry.role+" mobile nav should use grid layout");
+        assert.equal(navState.count,5,viewport.width+"px "+entry.role+" should have five navigation slots");
+        assert.ok(navState.rect.height>=60,viewport.width+"px "+entry.role+" bottom nav should have touch height");
+        assert.ok(Math.abs(navState.rect.bottom-viewport.height)<=2,viewport.width+"px "+entry.role+" bottom nav should be anchored to bottom");
+        const disabled=await mobileNav.locator(".nev-nav-item:disabled").count();
+        assert.equal(disabled,entry.role==="HRD"?1:0,viewport.width+"px "+entry.role+" disabled document slot mismatch");
+        const activeButton=mobileNav.locator('.nev-nav-item[aria-current="page"]');
+        assert.equal(await activeButton.count(),1,viewport.width+"px "+entry.role+" should indicate one active destination");
+        assert.equal(await activeButton.getAttribute("data-page"),entry.home,viewport.width+"px "+entry.role+" dashboard indicator mismatch");
+
+        const touchSizes=await mobileNav.locator(".nev-nav-item").evaluateAll(nodes=>nodes.map(el=>{
+          const r=el.getBoundingClientRect();return {width:r.width,height:r.height};
+        }));
+        assert.ok(touchSizes.every(x=>x.width>=48&&x.height>=44),viewport.width+"px "+entry.role+" touch targets should be comfortable");
+
+        await mobileNav.locator('[data-action="more"]').click();
+        assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),viewport.width+"px "+entry.role+" More must open sidebar");
+        assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),false,viewport.width+"px "+entry.role+" drawer scrim must appear");
+        await page.keyboard.press("Escape");
+        assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" Escape must close sidebar");
+
+        await mobileNav.locator('[data-action="more"]').click();
+        await page.locator('#sidebarMenu .menu-item[data-page="settings"]').click();
+        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-settings",viewport.width+"px "+entry.role+" secondary menu must navigate");
+        assert.equal(await mobileNav.locator('[data-action="more"]').getAttribute("aria-current"),"page",viewport.width+"px "+entry.role+" More must be active on secondary pages");
+        assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px "+entry.role+" navigation must close the drawer");
+
+        await mobileNav.locator('[data-page="'+entry.direct+'"]').click();
+        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-"+entry.direct,viewport.width+"px "+entry.role+" primary route must navigate");
+        assert.equal(await mobileNav.locator('[data-page="'+entry.direct+'"]').getAttribute("aria-current"),"page");
+      }else{
+        assert.equal(navState.hidden,true,viewport.width+"px "+entry.role+" bottom nav must be hidden on desktop");
+        assert.equal(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).position),"fixed",viewport.width+"px "+entry.role+" desktop sidebar must remain fixed");
+        assert.equal(await page.locator("#sidebar").evaluate(el=>el.getBoundingClientRect().width),260,viewport.width+"px "+entry.role+" desktop sidebar width mismatch");
+        await page.locator('#sidebarMenu .menu-item[data-page="'+entry.secondary+'"]').click();
+        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-"+entry.secondary,viewport.width+"px "+entry.role+" desktop sidebar route must navigate");
+      }
+
+      const beforeForbidden=await page.locator(".page.active").getAttribute("id");
+      await page.evaluate(pageId=>showPage(pageId),entry.forbidden);
+      assert.equal(await page.locator(".page.active").getAttribute("id"),beforeForbidden,viewport.width+"px "+entry.role+" must reject a route belonging to another role");
+
+      // Exercise a real modal and verify it remains above the mobile bottom bar.
+      await page.locator("#registerModal").evaluate(el=>el.classList.add("show"));
+      const modalState=await page.locator("#registerModal").evaluate(el=>({z:Number(getComputedStyle(el).zIndex),rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,right:r.right,width:r.width}})()}));
+      assert.ok(modalState.rect.x>=-1&&modalState.rect.right<=viewport.width+1,viewport.width+"px "+entry.role+" modal must fit viewport");
+      if(isMobile) assert.ok(modalState.z>900,viewport.width+"px "+entry.role+" modal must layer above bottom navigation");
+      await page.locator("#registerModal").evaluate(el=>el.classList.remove("show"));
+
+      // Ensure page-level overflow is absent; wide tables are allowed to scroll inside .table-wrapper.
+      const overflow=await page.evaluate(()=>({
+        viewport:window.innerWidth,
+        document:document.documentElement.scrollWidth,
+        body:document.body.scrollWidth,
+        wrappers:[...document.querySelectorAll(".table-wrapper")].filter(el=>el.clientWidth>0).map(el=>({client:el.clientWidth,scroll:el.scrollWidth}))
+      }));
+      assert.ok(overflow.document<=viewport.width+1,viewport.width+"px "+entry.role+" document has horizontal overflow: "+JSON.stringify(overflow));
+      assert.ok(overflow.body<=viewport.width+1,viewport.width+"px "+entry.role+" body has horizontal overflow: "+JSON.stringify(overflow));
+
+      // Check native form controls and the active page stay within the viewport.
+      const controlOverflow=await page.evaluate(()=>[...document.querySelectorAll(".page.active input,.page.active select,.page.active textarea,.page.active button")].filter(el=>{
+        if(!el.getClientRects().length)return false;
+        const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1;
+      }).map(el=>({tag:el.tagName,id:el.id,className:el.className})));
+      assert.deepEqual(controlOverflow,[],viewport.width+"px "+entry.role+" has controls outside viewport");
+
+      if(entry.role==="STAF"){
+        await page.evaluate(()=>showPage("staf-calendar"));
+        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-staf-calendar");
+        await page.evaluate(()=>showPage("staf-scan"));
+        assert.equal(await page.locator(".page.active").getAttribute("id"),"page-staf-scan");
+        assert.ok(await page.locator("#reader").count()>0,"STAF scan page should retain QR reader container");
+      }
+
+      if(entry.role==="HRD"){
+        assert.equal(await page.locator('#sidebarMenu .menu-item:disabled').filter({hasText:"Pusat Dokumen"}).count(),1,"HRD document slot should be visibly disabled until implementation");
+      }
+
+      // Logout must remove private navigation; the next role gets a fresh menu.
+      await page.evaluate(()=>logout());
+      assert.equal(await page.locator("#app").evaluate(el=>el.classList.contains("hidden")),true,viewport.width+"px "+entry.role+" logout must hide application");
+      assert.equal(await mobileNav.evaluate(el=>el.hidden),true,viewport.width+"px "+entry.role+" logout must hide navigation");
+      assert.equal(await page.locator("#loginScreen").evaluate(el=>el.classList.contains("hidden")),false,viewport.width+"px "+entry.role+" logout must return to login");
+    }
+
+    assert.deepEqual(pageErrors,[],viewport.width+"px JavaScript errors: "+pageErrors.join(" | "));
+    results.push({viewport:viewport.width+"x"+viewport.height,roles:roles.length,status:"passed"});
+    await context.close();
+  }
+}finally{
+  if(browser) await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+}
+
+console.log("Responsive browser tests passed: "+JSON.stringify(results));
