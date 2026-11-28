@@ -4628,7 +4628,7 @@ function showPage(page){
         "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "settings"]
     };
 
-    if(!allowed[currentUser.role].includes(page)){
+    if(!allowed[currentUser.role] || !allowed[currentUser.role].includes(page)){
         toast("Anda tidak memiliki akses ke halaman ini.", "error");
         return;
     }
