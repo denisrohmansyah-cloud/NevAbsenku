@@ -78,3 +78,7 @@
  #app[data-role="STAF"] .staff-mobile-feature{padding:8px 3px;min-height:95px}
  #app[data-role="STAF"] .staff-mobile-feature b{font-size:10px}
 }
+
+@media(max-width:800px){
+ #app[data-role="STAF"] .staff-mobile-feature small{font-size:9px;line-height:1.2;color:#64748b;text-align:center;margin-top:-5px}
+}
