@@ -96,7 +96,7 @@
     if(typeof window.toggleSidebar==="function") window.toggleSidebar(false);
   }
 
-  function createButton(item){
+  function createButton(item,role){
     const button=document.createElement("button");
     button.type="button";
     button.className="nev-nav-item";
@@ -132,7 +132,7 @@
   function renderRole(role){
     if(renderedRole===role) return;
     navEl.replaceChildren();
-    NAV[role].forEach(item=>navEl.appendChild(createButton(item)));
+    NAV[role].forEach(item=>navEl.appendChild(createButton(item,role)));
     renderedRole=role;
   }
 
