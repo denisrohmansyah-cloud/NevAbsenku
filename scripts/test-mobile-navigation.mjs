@@ -101,8 +101,12 @@ assert.match(desktopCss,/overflow-x:auto/,"Wide tables must remain scrollable wi
 const staffMobile=readFileSync(new URL("../staff-mobile.js",import.meta.url),"utf8");
 assert.match(html,/id="page-staf-profile"/,"STAF profile page must exist");
 assert.match(nav,/page:"staf-profile",label:"Profil"/,"STAF footer must open Profile");
-assert.match(html,/showPage\('staff-evaluation'\)/,"Evaluation shortcut must be in App Features");
-assert.match(html,/showPage\('settings'\)/,"Settings shortcut must be in App Features");
+assert.match(html,/onclick="staffOpenMore\(\)"/,"STAF App Features must contain the More shortcut");
+assert.doesNotMatch(html,/menuItem\("staff-evaluation","fa-star","Penilaian Saya"\)/,"STAF sidebar must not expose Penilaian Saya");
+assert.doesNotMatch(html,/"STAF":\[[^\]]*staff-evaluation/,"STAF must not be authorized to open Penilaian Saya");
+assert.match(staffMobile,/label:"Kalender"/,"More menu must include Kalender");
+assert.match(staffMobile,/label:"Riwayat Absensi"/,"More menu must include attendance history");
+assert.match(staffMobile,/label:"Pengaturan"/,"More menu must include Settings");
 assert.match(staffMobile,/cloudPost\("saveProfilePhoto"/,"Profile photo upload must use the backend");
 assert.match(staffMobile,/cloudPost\("changeOwnPassword"/,"Password change must use the backend");
 assert.match(backend,/case "saveProfilePhoto"/,"Backend must expose profile photo upload");
