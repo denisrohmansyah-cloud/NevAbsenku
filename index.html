@@ -1406,7 +1406,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=5">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=2">
+  <link rel="stylesheet" href="staff-mobile.css?v=3">
     <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
@@ -1683,8 +1683,7 @@ APP
         <button type="button" class="staff-mobile-feature" onclick="showPage('staf-permit')"><span class="feature-icon feature-red"><i class="fa-solid fa-briefcase-medical"></i></span><b>Izin / Sakit</b></button>
         <button type="button" class="staff-mobile-feature" onclick="showPage('my-warning')"><span class="feature-icon feature-orange"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Surat Peringatan</b></button>
         <button type="button" class="staff-mobile-feature staff-mobile-feature-pending" disabled aria-disabled="true" title="Aspirasi akan diimplementasikan pada tahap berikutnya"><span class="feature-icon feature-blue"><i class="fa-regular fa-comment-dots"></i></span><b>Aspirasi</b><small>Tahap berikutnya</small></button>
-        <button type="button" class="staff-mobile-feature" onclick="showPage('staff-evaluation')"><span class="feature-icon feature-purple"><i class="fa-solid fa-star"></i></span><b>Penilaian Saya</b></button>
-        <button type="button" class="staff-mobile-feature" onclick="showPage('settings')"><span class="feature-icon feature-slate"><i class="fa-solid fa-user-gear"></i></span><b>Pengaturan</b></button>
+        <button type="button" class="staff-mobile-feature" onclick="staffOpenMore()"><span class="feature-icon feature-slate"><i class="fa-solid fa-grip"></i></span><b>Lainnya</b><small>Menu tambahan</small></button>
         
       </div>
     </section>
@@ -4652,7 +4651,6 @@ function buildSidebar(){
         html+=menuItem("staf-history","fa-clock-rotate-left","Riwayat Absensi");
         html+=menuItem("staf-permit","fa-file-medical","Izin / Sakit");
         html+=menuTitle("INFORMASI SAYA");
-        html+=menuItem("staff-evaluation","fa-star","Penilaian Saya");
         html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
         html+=menuTitle("DOKUMEN");
         html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
@@ -4726,7 +4724,7 @@ function showPage(page){
     if(!currentUser) return;
 
     const allowed = {
-        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staff-evaluation", "documents", "staf-profile", "settings"],
+        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "documents", "staf-profile", "settings"],
         "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-warning", "hrd-location", "users", "staff-evaluation", "documents", "settings"],
         "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "documents", "settings"]
     };
@@ -8197,7 +8195,7 @@ function consumePendingAttendance(){
 <script src="staff-evaluation.js?v=4"></script>
 <script src="priority-suite.js?v=1"></script>
 <script src="documents.js?v=1"></script>
-<script src="staff-mobile.js?v=2"></script>
+<script src="staff-mobile.js?v=3"></script>
 
 </body>
 </html>
