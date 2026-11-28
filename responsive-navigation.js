@@ -12,7 +12,7 @@
       {page:"staf-calendar",label:"Kalender",short:"Kalender",icon:"fa-calendar-days"},
       {page:"staf-scan",label:"Scan QR",short:"Scan QR",icon:"fa-qrcode"},
       {page:"staf-history",label:"Riwayat",short:"Riwayat",icon:"fa-clock-rotate-left"},
-      {action:"more",label:"Lainnya",short:"Lainnya",icon:"fa-ellipsis"}
+      {page:"staf-profile",label:"Profil",short:"Profil",icon:"fa-user"}
     ],
     "HRD":[
       {page:"hrd-dashboard",label:"Dashboard",short:"Dashboard",icon:"fa-chart-line"},
