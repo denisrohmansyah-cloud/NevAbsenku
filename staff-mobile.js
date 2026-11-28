@@ -58,8 +58,22 @@
    };reader.readAsDataURL(file);
   });
  }
+ window.staffToggleProfileEdit=function(force){
+  const panel=$( "staffProfileEditPanel" ),security=$( "staffProfileSecurityCard" ),button=$( "staffProfileEditToggle" );
+  if(!panel||!security||!button)return;
+  const opening=typeof force==="boolean"?force:panel.hidden;
+  panel.hidden=!opening;security.hidden=!opening;
+  button.setAttribute("aria-expanded",String(opening));
+  button.innerHTML=opening?'<i class="fa-solid fa-check"></i> Selesai':'<i class="fa-solid fa-pen-to-square"></i> Edit Profil';
+  button.classList.toggle("btn-secondary",opening);
+  button.classList.toggle("btn-primary",!opening);
+  if(!opening){
+   const form=$( "staffChangePasswordForm" );if(form)form.reset();
+  }
+ };
  window.staffRenderProfile=function(){
   if(!currentUser||currentUser.role!=="STAF")return;
+  window.staffToggleProfileEdit(false);
   const name=String(currentUser.name||"Staf");
   if($( "staffProfileName" ))$( "staffProfileName" ).textContent=name;
   if($( "staffProfileInfoName" ))$( "staffProfileInfoName" ).textContent=name;
