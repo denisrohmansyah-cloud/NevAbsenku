@@ -67,7 +67,7 @@ for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g))
 }
 assert.equal(rolesChecked,3,"All supported roles must have bottom navigation");
 
-assert.match(nav,/\{disabled:true,label:"Pusat Dokumen"/,"HRD document-center slot must be visibly disabled");
+assert.match(nav,/\{page:"documents",label:"Pusat Dokumen"/,"HRD document-center slot must be enabled");
 assert.match(html,/menuItem\("documents","fa-folder-open","Pusat Dokumen"/,"Role sidebars must expose the document center");
 assert.doesNotMatch(html,/id="page-document-center"/,"Do not create a fake document page");
 assert.match(backend,/case "getDocuments"/,"Document API must be implemented in the backend");
