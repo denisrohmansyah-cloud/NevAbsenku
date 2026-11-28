@@ -22,7 +22,7 @@ for(const match of allowBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([^\]]*)\]/g)){
 }
 
 let rolesChecked=0;
-for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\](?:,|$)/g)){
+for(const match of navBlock[1].matchAll(/"([^"]+)"\s*:\s*\[([\s\S]*?)\]\s*,?/g)){
   const role=match[1];
   const directPages=[...match[2].matchAll(/page:"([^"]+)"/g)].map(x=>x[1]);
   assert.ok(allowedByRole.has(role),`Role ${role} must have an access list in showPage()`);
