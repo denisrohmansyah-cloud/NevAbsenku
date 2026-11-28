@@ -96,7 +96,7 @@
     if(typeof window.toggleSidebar==="function") window.toggleSidebar(false);
   }
 
-  function createButton(item){
+  function createButton(item,role){
     const button=document.createElement("button");
     button.type="button";
     button.className="nev-nav-item";
@@ -114,6 +114,10 @@
       button.setAttribute("aria-controls","sidebar");
       button.setAttribute("aria-haspopup","true");
       button.addEventListener("click",()=>{
+        if(role==="STAF" && isMobile() && typeof window.staffOpenMore==="function"){
+          window.staffOpenMore();
+          return;
+        }
         if(typeof window.toggleSidebar==="function") window.toggleSidebar();
       });
     }else if(item.disabled){
@@ -128,7 +132,7 @@
   function renderRole(role){
     if(renderedRole===role) return;
     navEl.replaceChildren();
-    NAV[role].forEach(item=>navEl.appendChild(createButton(item)));
+    NAV[role].forEach(item=>navEl.appendChild(createButton(item,role)));
     renderedRole=role;
   }
 
