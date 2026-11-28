@@ -1,0 +1,52 @@
+/* STAF mobile home — scoped to STAF and <=800px only. */
+.staff-mobile-home{display:none}
+.staff-desktop-dashboard{display:block}
+@media(max-width:800px){
+ #app[data-role="STAF"] .staff-mobile-home{display:block;margin:0 0 14px;background:#f5f6fa;border-radius:18px;overflow:hidden;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ #app[data-role="STAF"] .staff-desktop-dashboard{display:none}
+ #app[data-role="STAF"] .staff-mobile-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:190px;padding:24px 18px 58px;color:#fff;background:linear-gradient(120deg,#ed1c2e 0%,#c8102e 75%,#aa0c25 100%)}
+ #app[data-role="STAF"] .staff-mobile-identity{display:flex;align-items:center;gap:12px;min-width:0}
+ #app[data-role="STAF"] .staff-mobile-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:#fff0f2;color:#b70d28;font-size:25px;font-weight:850}
+ #app[data-role="STAF"] .staff-mobile-greeting{display:flex;flex-direction:column;gap:5px;min-width:0}
+ #app[data-role="STAF"] .staff-mobile-greeting strong{font-size:21px;line-height:1.2}
+ #app[data-role="STAF"] .staff-mobile-greeting strong span{text-transform:uppercase}
+ #app[data-role="STAF"] .staff-mobile-greeting>span{font-size:13px;opacity:.92}
+ #app[data-role="STAF"] .staff-mobile-notify{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#fff;color:#c8102e;font-size:21px}
+ #app[data-role="STAF"] .staff-mobile-schedule{position:relative;margin:-48px 12px 14px;padding:18px 16px 16px;background:#fff;border-radius:22px;box-shadow:0 8px 25px rgba(17,24,39,.09)}
+ #app[data-role="STAF"] .staff-mobile-feature-section,#app[data-role="STAF"] .staff-mobile-recent{margin:14px 12px;padding:18px 16px;background:#fff;border-radius:22px;box-shadow:0 5px 20px rgba(17,24,39,.045)}
+ #app[data-role="STAF"] .staff-mobile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+ #app[data-role="STAF"] .staff-mobile-section-heading h3{margin:0;color:#171923;font-size:19px;font-weight:800}
+ #app[data-role="STAF"] .staff-mobile-section-heading p{margin:4px 0 0;color:#788191;font-size:12px}
+ #app[data-role="STAF"] .staff-mobile-section-heading>i{font-size:24px;color:#c8102e}
+ #app[data-role="STAF"] .staff-mobile-section-heading>button{border:0;background:none;color:#c8102e;font-size:11px;font-weight:750;white-space:nowrap}
+ #app[data-role="STAF"] .staff-mobile-schedule-content{display:grid;gap:8px}
+ #app[data-role="STAF"] .staff-mobile-schedule-item{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid #edf0f4;border-radius:14px;background:#fff;text-align:left}
+ #app[data-role="STAF"] .staff-mobile-schedule-item>.schedule-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#fff0f2;color:#c8102e;font-size:19px}
+ #app[data-role="STAF"] .staff-mobile-schedule-item>.schedule-main{flex:1;min-width:0}
+ #app[data-role="STAF"] .staff-mobile-schedule-item strong{display:block;color:#202532;font-size:13px}
+ #app[data-role="STAF"] .staff-mobile-schedule-item span{display:block;margin-top:4px;color:#687386;font-size:11px;line-height:1.4}
+ #app[data-role="STAF"] .staff-mobile-empty{padding:15px 10px;border-radius:13px;background:#f7f8fb;color:#778195;text-align:center;font-size:12px}
+ #app[data-role="STAF"] .staff-mobile-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #app[data-role="STAF"] .staff-mobile-feature{min-width:0;min-height:116px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #e9ebf0;border-radius:18px;background:linear-gradient(180deg,#fff,#fbfbfd);box-shadow:0 4px 10px rgba(17,24,39,.055);color:#161922}
+ #app[data-role="STAF"] .staff-mobile-feature:disabled{opacity:.55}
+ #app[data-role="STAF"] .staff-mobile-feature b{font-size:12px;line-height:1.25;text-align:center}
+ #app[data-role="STAF"] .staff-mobile-feature small{font-size:9px;line-height:1.2;color:#778195;text-align:center;margin-top:-5px}
+ #app[data-role="STAF"] .feature-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;font-size:23px}
+ #app[data-role="STAF"] .feature-red{background:#fff0f2;color:#d7192c}
+ #app[data-role="STAF"] .feature-purple{background:#f1efff;color:#7358ee}
+ #app[data-role="STAF"] .feature-orange{background:#fff5eb;color:#e76a16}
+ #app[data-role="STAF"] .feature-blue{background:#edf5ff;color:#1475ed}
+ #app[data-role="STAF"] .feature-slate{background:#f0f3f7;color:#526174}
+ #app[data-role="STAF"] .staff-mobile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ #app[data-role="STAF"] .staff-mobile-stats>div{display:flex;flex-direction:column;gap:4px;padding:12px 6px;border:1px solid #edf0f4;border-radius:13px;text-align:center}
+ #app[data-role="STAF"] .staff-mobile-stats strong{font-size:21px;color:#c8102e}
+ #app[data-role="STAF"] .staff-mobile-stats span{font-size:11px;color:#768091}
+ #app[data-role="STAF"] #mobileStafRecentAttendance .table-wrapper{max-height:250px}
+ #app[data-role="STAF"] #mobileStafRecentAttendance .table-wrapper table{min-width:520px}
+}
+@media(max-width:370px){
+ #app[data-role="STAF"] .staff-mobile-feature-grid{gap:6px}
+ #app[data-role="STAF"] .staff-mobile-feature{min-height:104px}
+ #app[data-role="STAF"] .staff-mobile-feature b{font-size:10px}
+ #app[data-role="STAF"] .staff-mobile-greeting strong{font-size:18px}
+}
