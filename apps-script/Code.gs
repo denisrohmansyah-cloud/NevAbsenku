@@ -1478,11 +1478,20 @@ const DOCUMENT_MIME_ = {
   pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation"
 };
 function documentFolder_(){
-  const id=FOLDER_IDS.documents;
-  if(id){try{return DriveApp.getFolderById(id);}catch(ignore){}}
-  const name=FALLBACK_FOLDER_NAMES.documents;
-  const it=DriveApp.getFoldersByName(name);
-  return it.hasNext()?it.next():DriveApp.createFolder(name);
+  const props=PropertiesService.getScriptProperties();
+  const savedId=props.getProperty("NEV_DOCUMENT_FOLDER_ID");
+  if(savedId){
+    try{
+      const saved=DriveApp.getFolderById(savedId);
+      saved.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+      return saved;
+    }catch(ignore){props.deleteProperty("NEV_DOCUMENT_FOLDER_ID");}
+  }
+  // Buat folder khusus baru; jangan mengambil folder bernama sama yang mungkin dibagikan publik.
+  const folder=DriveApp.createFolder(FALLBACK_FOLDER_NAMES.documents);
+  folder.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+  props.setProperty("NEV_DOCUMENT_FOLDER_ID",folder.getId());
+  return folder;
 }
 function documentActor_(actor,manage){
   if(!actor || ["HRD","STAF","KOOR KP"].indexOf(actor.role)<0) throw new Error("Akses Pusat Dokumen ditolak.");
