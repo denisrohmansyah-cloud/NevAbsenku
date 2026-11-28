@@ -1776,6 +1776,18 @@ function doPost(e){
       case "getPhoto":
         return jsonResponse_(getPhoto_(actor,data));
 
+      case "getProfilePhoto":
+        return jsonResponse_(getProfilePhoto_(actor));
+
+      case "saveProfilePhoto":
+        return jsonResponse_(withLock_(()=>saveProfilePhoto_(actor,data)));
+
+      case "deleteProfilePhoto":
+        return jsonResponse_(withLock_(()=>deleteProfilePhoto_(actor)));
+
+      case "changeOwnPassword":
+        return jsonResponse_(withLock_(()=>changeOwnPassword_(actor,data)));
+
       case "getAuditLog":
         return jsonResponse_(getAuditLog_(actor,data));
 
