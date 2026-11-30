@@ -158,3 +158,9 @@
     pointer-events:none!important;
   }
 }
+
+/* Never show the authenticated mobile footer while the login screen is visible. */
+body.nev-login-visible #nevBottomNav,
+body.nev-login-visible #nevSidebarScrim{
+  display:none!important;
+}

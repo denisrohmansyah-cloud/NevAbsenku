@@ -96,6 +96,9 @@ try{
     await page.waitForFunction(()=>typeof window.login==="function" && typeof window.showPage==="function");
     await page.waitForTimeout(80);
     const isMobile=viewport.width<=800;
+    if(isMobile){
+      assert.equal(await page.locator("#nevBottomNav").evaluate(el=>el.hidden || getComputedStyle(el).display==="none"),true,viewport.width+"px mobile footer must be hidden on login screen");
+    }
 
     // Confirm a failed login stays on the login screen; no production credentials are used.
     await page.locator("#loginUsername").fill("invalid");
