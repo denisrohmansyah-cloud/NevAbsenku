@@ -1406,7 +1406,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=7">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=7">
+  <link rel="stylesheet" href="staff-mobile.css?v=8">
     <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
@@ -1692,7 +1692,11 @@ APP
       <div class="staff-mobile-stats">
         <div><strong id="mobileStafTotalHadir">0</strong><span>Hadir</span></div>
         <div><strong id="mobileStafTotalIzin">0</strong><span>Izin</span></div>
-        <div><strong id="mobileStafTotalSakit">0</strong><span>Sakit</span></div>
+        <div><strong id="mobileStafTotalAlpha">0</strong><span>Alpa</span></div>
+      </div>
+      <div class="staff-mobile-attendance-meta">
+        <div><span>Total Kegiatan</span><strong id="mobileStafTotalKegiatan">0</strong></div>
+        <div><span>Persentase Kehadiran</span><strong id="mobileStafPersentase">0%</strong></div>
       </div>
       <div id="mobileStafRecentAttendance"></div>
     </section>
@@ -1712,58 +1716,36 @@ APP
                 </div>
 
 
-                <div class="stats stats-5">
+                <div class="stats stats-5 staff-attendance-summary">
 
                     <div class="stat-card">
-
-                        <div class="stat-icon">
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </div>
-
+                        <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
                         <h3 id="stafTotalHadir">0</h3>
-                        <p>Total Kehadiran</p>
-
+                        <p>Hadir</p>
                     </div>
 
                     <div class="stat-card">
-
-                        <div class="stat-icon">
-                            <i class="fa-solid fa-clock"></i>
-                        </div>
-
+                        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
                         <h3 id="stafTotalIzin">0</h3>
-                        <p>Izin</p>
-
+                        <p>Izin <small>(termasuk sakit &amp; dispensasi)</small></p>
                     </div>
 
                     <div class="stat-card">
-
-                        <div class="stat-icon">
-                            <i class="fa-solid fa-notes-medical"></i>
-                        </div>
-
-                        <h3 id="stafTotalSakit">0</h3>
-                        <p>Sakit</p>
-
-                    </div>
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-                            <i class="fa-solid fa-xmark"></i>
-                        </div>
-
+                        <div class="stat-icon"><i class="fa-solid fa-circle-xmark"></i></div>
                         <h3 id="stafTotalAlpha">0</h3>
-                        <p>Alpha</p>
-
+                        <p>Alpa</p>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class="fa-solid fa-file-signature"></i>
-                        </div>
-                        <h3 id="stafTotalDispen">0</h3>
-                        <p>Dispen</p>
+                        <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <h3 id="stafTotalKegiatan">0</h3>
+                        <p>Total Kegiatan</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3 id="stafPersentaseKehadiran">0%</h3>
+                        <p>Persentase Kehadiran</p>
                     </div>
 
                 </div>
@@ -6429,16 +6411,30 @@ STAF DASHBOARD & KOOR DASHBOARD
 
 function renderStafDashboard(){
     const attendance=load(DB.attendance).filter(a=>a.userId===currentUser.id);
-    document.getElementById("stafTotalHadir").textContent=attendance.filter(a=>a.status==="Hadir").length;
-    document.getElementById("stafTotalIzin").textContent=attendance.filter(a=>a.status==="Izin").length;
-    document.getElementById("stafTotalSakit").textContent=attendance.filter(a=>a.status==="Sakit").length;
-    document.getElementById("stafTotalAlpha").textContent=attendance.filter(a=>a.status==="Alpha").length + implicitAlphaCount([currentUser], load(DB.sessions), attendance);
-    document.getElementById("stafTotalDispen").textContent=attendance.filter(a=>a.status==="Dispen").length;
+    const sessions=load(DB.sessions);
+    const countStatus=status=>attendance.filter(a=>a.status===status).length;
+    const hadir=countStatus("Hadir");
+    // Ringkasan menggabungkan alasan ketidakhadiran, tetapi record asli tidak diubah.
+    const izin=countStatus("Izin")+countStatus("Sakit")+countStatus("Dispen");
+    const explicitAlpha=countStatus("Alpha");
+    const implicitAlpha=implicitAlphaCount([currentUser],sessions,attendance);
+    const alpa=explicitAlpha+implicitAlpha;
+    const totalKegiatan=attendance.length+implicitAlpha;
+    const persentase=totalKegiatan>0?(hadir/totalKegiatan)*100:0;
+    const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 
-    const recent=[...attendance].sort((a,b)=> new Date(b.checkIn) - new Date(a.checkIn)).slice(0,5);
+    setText("stafTotalHadir",hadir);
+    setText("stafTotalIzin",izin);
+    setText("stafTotalAlpha",alpa);
+    setText("stafTotalKegiatan",totalKegiatan);
+    setText("stafPersentaseKehadiran",persentase.toFixed(2).replace(".",",")+"%");
+
+    const recent=[...attendance].sort((a,b)=>new Date(b.checkIn)-new Date(a.checkIn)).slice(0,5);
     const container=document.getElementById("stafRecentAttendance");
-    container.innerHTML=recent.length ? attendanceTable(recent,false) : emptyHTML("fa-clock", "Belum ada absensi.");
-    if(typeof staffRenderMobileHome==="function") staffRenderMobileHome(attendance,recent);
+    if(container)container.innerHTML=recent.length?attendanceTable(recent,false):emptyHTML("fa-clock","Belum ada absensi.");
+    if(typeof staffRenderMobileHome==="function")staffRenderMobileHome(attendance,recent,{
+        hadir,izin,alpa,totalKegiatan,persentase
+    });
 }
 
 function renderKoorDashboard(){
@@ -8209,7 +8205,7 @@ function consumePendingAttendance(){
 <script src="staff-evaluation.js?v=4"></script>
 <script src="priority-suite.js?v=1"></script>
 <script src="documents.js?v=1"></script>
-<script src="staff-mobile.js?v=4"></script>
+<script src="staff-mobile.js?v=5"></script>
 
 </body>
 </html>
