@@ -1406,7 +1406,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=7">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=5">
+  <link rel="stylesheet" href="staff-mobile.css?v=6">
     <link rel="stylesheet" href="documents.css?v=1">
 </head>
 
@@ -3794,6 +3794,12 @@ APP
                             <div><span>Username / NIM</span><strong id="staffProfileUsername">-</strong></div>
                             <div><span>Role</span><strong id="staffProfileRole">STAF</strong></div>
                             <div><span>Divisi</span><strong id="staffProfileDivision">-</strong></div>
+                        </div>
+                        <div class="staff-profile-logout">
+                            <button type="button" class="btn btn-danger btn-block" id="staffProfileLogout" onclick="if(confirm('Keluar dari akun NEV Absenku?')) logout()">
+                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                Keluar
+                            </button>
                         </div>
                     </section>
                     <section class="section-card staff-profile-card staff-profile-security-card" id="staffProfileSecurityCard" hidden>
