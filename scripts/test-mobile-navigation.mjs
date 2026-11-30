@@ -119,5 +119,7 @@ assert.match(staffProfileMarkup,/id="staffProfileEditToggle"[^>]*aria-expanded="
 assert.match(staffProfileMarkup,/id="staffProfileEditPanel"[^>]*hidden/,"Photo controls must be hidden until Edit Profile is pressed");
 assert.match(staffProfileMarkup,/id="staffProfileSecurityCard"[^>]*hidden/,"Password form must be hidden until Edit Profile is pressed");
 assert.match(staffMobile,/staffToggleProfileEdit/,"Staff mobile must provide an Edit Profile toggle");
+assert.match(staffProfileMarkup,/id="staffProfileLogout"[^>]*onclick="[^"]*logout\(\)/,"Staff Profile must provide a logout action");
+assert.match(staffProfileMarkup,/id="staffProfileLogout"[\s\S]*?Keluar/,"Staff Profile logout button must be labeled Keluar");
 
 console.log("Responsive navigation and layout checks passed for "+rolesChecked+" roles.");
