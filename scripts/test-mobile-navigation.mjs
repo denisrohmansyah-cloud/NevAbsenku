@@ -122,4 +122,9 @@ assert.match(staffMobile,/staffToggleProfileEdit/,"Staff mobile must provide an 
 assert.match(staffProfileMarkup,/id="staffProfileLogout"[^>]*onclick="[^"]*logout\(\)/,"Staff Profile must provide a logout action");
 assert.match(staffProfileMarkup,/id="staffProfileLogout"[\s\S]*?Keluar/,"Staff Profile logout button must be labeled Keluar");
 
+
+const staffMobileCss=fs.readFileSync(path.join(root,"staff-mobile.css"),"utf8");
+assert.match(staffMobileCss,/\.staff-profile-edit-panel[^{]*\{[^}]*margin:0 0 20px/,"Profile edit panel must have separation from account information");
+assert.match(staffMobileCss,/\.staff-profile-photo-actions[^{]*\{[^}]*flex-direction:column/,"Profile photo controls must stack without colliding on mobile");
+assert.match(staffMobileCss,/\.staff-profile-info[^{]*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/,"Profile info grid must use constrained mobile columns");
 console.log("Responsive navigation and layout checks passed for "+rolesChecked+" roles.");
