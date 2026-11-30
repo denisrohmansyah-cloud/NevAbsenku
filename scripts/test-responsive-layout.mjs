@@ -148,6 +148,8 @@ try{
 
         if(entry.role==="STAF"){
           if(isMobile){
+            assert.equal(await page.locator(".topbar").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px STAF app header must be hidden on mobile");
+
             assert.equal(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px STAF sidebar must be hidden on mobile");
             assert.equal(await page.locator(".mobile-menu").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px STAF hamburger must be hidden on mobile");
             await page.evaluate(()=>window.toggleSidebar(true));
@@ -155,6 +157,7 @@ try{
             assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),true,viewport.width+"px STAF sidebar scrim must stay hidden");
           }else{
             assert.notEqual(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).display),"none","Desktop STAF sidebar must remain available");
+            assert.notEqual(await page.locator(".topbar").evaluate(el=>getComputedStyle(el).display),"none","Desktop STAF app header must remain available");
           }
           const profileTab=mobileNav.locator('[data-page="staf-profile"]');
           assert.equal(await profileTab.count(),1,"STAF must have a Profile footer tab");
@@ -162,6 +165,7 @@ try{
           await profileTab.click();
           assert.equal(await page.locator(".page.active").getAttribute("id"),"page-staf-profile","STAF Profile footer must open profile page");
         }else{
+          assert.notEqual(await page.locator(".topbar").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px "+entry.role+" app header must remain visible");
           await mobileNav.locator('[data-action="more"]').click();
           assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),viewport.width+"px "+entry.role+" More must open sidebar");
           assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),false,viewport.width+"px "+entry.role+" drawer scrim must appear");
