@@ -15,8 +15,8 @@
   const mine=Array.isArray(attendance)?attendance:[];
   const counts={Hadir:0,Izin:0,Sakit:0,Dispen:0,Alpha:0};
   mine.forEach(row=>{if(row&&Object.prototype.hasOwnProperty.call(counts,row.status))counts[row.status]++;});
-  const sessions=typeof load==="function"&&typeof DB!=="undefined"?load(DB.sessions):[];
-  const implicitAlpha=typeof implicitAlphaCount==="function"?implicitAlphaCount([currentUser],sessions,mine):0;
+  const allSessions=typeof load==="function"&&typeof DB!=="undefined"?load(DB.sessions):[];
+  const implicitAlpha=typeof implicitAlphaCount==="function"?implicitAlphaCount([currentUser],allSessions,mine):0;
   const summary=arguments[2]||{};
   const hadir=Number.isFinite(summary.hadir)?summary.hadir:counts.Hadir;
   const izin=Number.isFinite(summary.izin)?summary.izin:counts.Izin+counts.Sakit+counts.Dispen;
@@ -30,8 +30,7 @@
   if($("mobileStafPersentase"))$("mobileStafPersentase").textContent=persentase.toFixed(2).replace(".",",")+"%";
   const recentEl=$("mobileStafRecentAttendance");
   if(recentEl)recentEl.innerHTML=(recent||[]).length&&typeof attendanceTable==="function"?attendanceTable(recent,false):'<div class="staff-mobile-empty">Belum ada riwayat kehadiran.</div>';
-  const all=typeof load==="function"&&typeof DB!=="undefined"?load(DB.sessions):[];
-  const sessions=(Array.isArray(all)?all:[]).filter(s=>s&&s.date===dateWIB()&&(!s.division||s.division==="-"||s.division===currentUser.division))
+  const sessions=(Array.isArray(allSessions)?allSessions:[]).filter(s=>s&&s.date===dateWIB()&&(!s.division||s.division==="-"||s.division===currentUser.division))
    .sort((a,b)=>String(a.start||"").localeCompare(String(b.start||"")));
   const mineToday=mine.filter(a=>a.date===dateWIB());
   const schedule=$("staffTodaySchedule");
