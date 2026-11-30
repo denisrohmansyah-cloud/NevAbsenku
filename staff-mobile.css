@@ -126,3 +126,24 @@ body.staff-more-open{overflow:hidden}
  #app[data-role="STAF"] [hidden].staff-profile-edit-panel,
  #app[data-role="STAF"] [hidden].staff-profile-security-card{display:none!important}
 }
+
+@media(max-width:800px){
+ #app[data-role="STAF"] .staff-profile-logout{
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid #edf0f4;
+ }
+ #app[data-role="STAF"] #staffProfileLogout{
+  min-height:48px;
+  border:0;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-size:15px;
+  font-weight:800;
+  box-shadow:0 5px 14px rgba(200,16,46,.12);
+ }
+ #app[data-role="STAF"] #staffProfileLogout:active{transform:scale(.99)}
+}
