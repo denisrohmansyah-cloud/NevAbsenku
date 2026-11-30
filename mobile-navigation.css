@@ -164,3 +164,11 @@ body.nev-login-visible #nevBottomNav,
 body.nev-login-visible #nevSidebarScrim{
   display:none!important;
 }
+
+/* STAF Mobile: remove the app-level page header on every authenticated staff page.
+   Desktop and all HRD/KOOR KP headers remain unchanged. */
+@media (max-width:800px){
+  #app[data-role="STAF"] > .main > .topbar{
+    display:none!important;
+  }
+}
