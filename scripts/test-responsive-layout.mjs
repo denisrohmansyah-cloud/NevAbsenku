@@ -144,6 +144,15 @@ try{
         assert.ok(floatingLayers.badgeZ<floatingLayers.navZ,viewport.width+"px "+entry.role+" cloud sync badge must not intercept nav taps");
 
         if(entry.role==="STAF"){
+          if(isMobile){
+            assert.equal(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px STAF sidebar must be hidden on mobile");
+            assert.equal(await page.locator(".mobile-menu").evaluate(el=>getComputedStyle(el).display),"none",viewport.width+"px STAF hamburger must be hidden on mobile");
+            await page.evaluate(()=>window.toggleSidebar(true));
+            assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false,viewport.width+"px STAF sidebar must not open on mobile");
+            assert.equal(await page.locator("#nevSidebarScrim").evaluate(el=>el.hidden),true,viewport.width+"px STAF sidebar scrim must stay hidden");
+          }else{
+            assert.notEqual(await page.locator("#sidebar").evaluate(el=>getComputedStyle(el).display),"none","Desktop STAF sidebar must remain available");
+          }
           const profileTab=mobileNav.locator('[data-page="staf-profile"]');
           assert.equal(await profileTab.count(),1,"STAF must have a Profile footer tab");
           assert.equal(await mobileNav.locator('[data-action="more"]').count(),0,"STAF must not have a More footer tab");

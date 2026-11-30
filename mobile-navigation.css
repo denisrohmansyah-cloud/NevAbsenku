@@ -145,3 +145,16 @@
   #sidebarMenu .menu-item,#nevBottomNav .nev-nav-item,
   #app[data-role] .stat-card{transition:none!important}
 }
+
+/* STAF Mobile uses the bottom navigation only; keep the desktop sidebar for HRD/KOOR KP unchanged. */
+@media(max-width:800px){
+  #app[data-role="STAF"] #sidebar,
+  #app[data-role="STAF"] .mobile-menu{
+    display:none!important;
+  }
+  #app[data-role="STAF"] #sidebar.open{
+    transform:translateX(-110%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+}

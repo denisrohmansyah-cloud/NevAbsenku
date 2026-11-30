@@ -163,8 +163,10 @@
 
   function syncSidebar(){
     const sidebar=document.getElementById("sidebar");
+    const staffMobile=getRole()==="STAF" && isMobile();
+    if(staffMobile && sidebar) sidebar.classList.remove("open");
     const open=!!(sidebar && sidebar.classList.contains("open"));
-    const mobileOpen=open && isMobile() && isAppVisible();
+    const mobileOpen=open && isMobile() && isAppVisible() && !staffMobile;
     if(scrimEl) scrimEl.hidden=!mobileOpen;
 
     const trigger=document.querySelector(".mobile-menu");
