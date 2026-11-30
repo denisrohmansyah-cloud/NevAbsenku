@@ -47,6 +47,18 @@
     return !!(app && !app.classList.contains("hidden") && getComputedStyle(app).display!=="none");
   }
 
+  function isLoginVisible(){
+    const login=document.getElementById("loginScreen");
+    return !!(login && !login.classList.contains("hidden") && getComputedStyle(login).display!=="none");
+  }
+
+  function syncLoginState(){
+    const loginVisible=isLoginVisible() || !isAppVisible();
+    document.body.classList.toggle("nev-login-visible",loginVisible);
+    if(loginVisible && navEl) navEl.hidden=true;
+    return loginVisible;
+  }
+
   function isMobile(){
     return window.matchMedia ? window.matchMedia(MOBILE_QUERY).matches : window.innerWidth<=800;
   }
@@ -182,7 +194,7 @@
   function sync(){
     ensureElements();
     const role=getRole();
-    if(!role || !isAppVisible()){
+    if(syncLoginState() || !role || !isAppVisible()){
       navEl.hidden=true;
       scrimEl.hidden=true;
       document.body.classList.remove("nev-mobile-nav-active","nev-sidebar-open");
@@ -198,6 +210,7 @@
   }
 
   function logout(){
+    document.body.classList.add("nev-login-visible");
     if(navEl) navEl.hidden=true;
     if(scrimEl) scrimEl.hidden=true;
     document.body.classList.remove("nev-mobile-nav-active","nev-sidebar-open");
@@ -213,6 +226,7 @@
     ensureElements();
     window.nevNavigationSync=sync;
     window.nevNavigationLogout=logout;
+    syncLoginState();
     window.addEventListener("resize",onResize,{passive:true});
     window.addEventListener("pageshow",sync);
     sync();
