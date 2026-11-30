@@ -147,3 +147,36 @@ body.staff-more-open{overflow:hidden}
  }
  #app[data-role="STAF"] #staffProfileLogout:active{transform:scale(.99)}
 }
+
+
+/* STAF Mobile profile: prevent content collisions and keep controls in normal flow. */
+@media(max-width:800px){
+ #app[data-role="STAF"] #page-staf-profile{box-sizing:border-box;padding:14px 12px calc(112px + env(safe-area-inset-bottom))}
+ #app[data-role="STAF"] .staff-profile-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:24px;width:100%}
+ #app[data-role="STAF"] .staff-profile-card{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:18px 16px;overflow:visible}
+ #app[data-role="STAF"] .staff-profile-heading,#app[data-role="STAF"] .staff-profile-identity,#app[data-role="STAF"] .staff-profile-edit-trigger,#app[data-role="STAF"] .staff-profile-edit-panel,#app[data-role="STAF"] .staff-profile-info,#app[data-role="STAF"] .staff-profile-logout,#app[data-role="STAF"] .staff-profile-security-card{min-width:0;box-sizing:border-box}
+ #app[data-role="STAF"] .staff-profile-identity{align-items:center;gap:12px;margin:18px 0 20px}
+ #app[data-role="STAF"] .staff-profile-identity-text{flex:1;min-width:0}
+ #app[data-role="STAF"] .staff-profile-identity-text strong{font-size:clamp(15px,4.2vw,18px);line-height:1.3;overflow-wrap:anywhere}
+ #app[data-role="STAF"] .staff-profile-identity-text span{line-height:1.45;overflow-wrap:anywhere}
+ #app[data-role="STAF"] .staff-profile-edit-trigger{margin:0 0 18px}
+ #app[data-role="STAF"] .staff-profile-edit-trigger .btn{width:100%;min-height:50px;white-space:normal}
+ #app[data-role="STAF"] .staff-profile-edit-panel{display:block;margin:0 0 20px;padding:14px;border:1px solid #f0d6dc;border-radius:16px;background:#fffafb}
+ #app[data-role="STAF"] .staff-profile-photo-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}
+ #app[data-role="STAF"] .staff-profile-photo-actions label,#app[data-role="STAF"] .staff-profile-photo-actions button{display:flex;width:100%;min-height:48px;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;white-space:normal}
+ #app[data-role="STAF"] .staff-profile-photo-actions small{flex-basis:auto;line-height:1.5;overflow-wrap:anywhere}
+ #app[data-role="STAF"] .staff-profile-edit-note{margin:14px 0 0;line-height:1.55;overflow-wrap:anywhere}
+ #app[data-role="STAF"] .staff-profile-info{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0}
+ #app[data-role="STAF"] .staff-profile-info>div{min-width:0;min-height:82px;box-sizing:border-box;padding:12px}
+ #app[data-role="STAF"] .staff-profile-info strong{line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+ #app[data-role="STAF"] .staff-profile-logout{margin-top:20px;padding-top:18px}
+ #app[data-role="STAF"] .staff-profile-security-card{margin-top:0}
+ #app[data-role="STAF"] #staffChangePasswordForm{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ #app[data-role="STAF"] #staffChangePasswordForm .form-group{min-width:0}
+ #app[data-role="STAF"] #staffChangePasswordForm input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+}
+@media(max-width:380px){
+ #app[data-role="STAF"] .staff-profile-info{grid-template-columns:minmax(0,1fr)}
+ #app[data-role="STAF"] .staff-profile-identity{align-items:flex-start}
+ #app[data-role="STAF"] .staff-profile-avatar{width:68px;height:68px;flex-basis:68px}
+}
