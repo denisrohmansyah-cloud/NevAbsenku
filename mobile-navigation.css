@@ -10,7 +10,7 @@
   font-family:inherit;cursor:pointer;transition:background .18s ease,color .18s ease;
 }
 #sidebarMenu .menu-item span{min-width:0;overflow-wrap:anywhere}
-#sidebarMenu .menu-item:focus-visible{outline:2px solid #f87171;outline-offset:2px}
+#sidebarMenu .menu-item:focus-visible{outline:2px solid #e50914;outline-offset:2px}
 #sidebarMenu .menu-title{padding-top:17px;padding-bottom:9px}
 #sidebarMenu .menu-item.active{background:rgba(229,9,20,.18);border-left:3px solid #e50914;padding-left:11px}
 #sidebarMenu .menu-item.is-disabled,
