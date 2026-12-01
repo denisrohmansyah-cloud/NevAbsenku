@@ -1408,6 +1408,38 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="prototype-ui.css?v=1">
   <link rel="stylesheet" href="staff-mobile.css?v=8">
     <link rel="stylesheet" href="documents.css?v=1">
+<style id="nev-login-refresh">
+.nev-login-screen{min-height:100vh!important;min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:34px 20px!important;overflow-x:hidden;background:radial-gradient(ellipse at 13% 22%,rgba(213,16,47,.25),transparent 38%),radial-gradient(ellipse at 88% 82%,rgba(120,12,38,.17),transparent 34%),linear-gradient(135deg,#151014 0%,#09090d 54%,#111116 100%)!important}
+.nev-login-layout{width:min(100%,510px);display:flex;flex-direction:column;align-items:center;gap:26px;margin:auto}
+.nev-login-screen .nev-login-brand{width:100%;display:flex!important;visibility:visible!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;background:transparent!important;color:#fff!important;text-align:center;gap:0}
+.nev-login-logo{display:block;width:clamp(88px,14vw,126px);height:clamp(88px,14vw,126px);object-fit:contain;margin:0 auto 9px;filter:drop-shadow(0 10px 28px rgba(213,16,47,.2))}
+.nev-login-brand h1{margin:0!important;color:#fff!important;font-size:clamp(32px,5vw,43px)!important;line-height:1.08;font-weight:850;letter-spacing:-1.8px}
+.nev-login-brand .nev-login-by{margin:10px 0 0!important;color:#f0a4b1!important;font-size:15px;letter-spacing:.45px;line-height:1.4}
+.nev-login-caption{margin-top:12px;color:#85838c;font-size:9px;font-weight:700;letter-spacing:2px}
+.nev-login-screen .nev-login-card{width:100%;padding:clamp(26px,5vw,42px)!important;display:flex;flex-direction:column;justify-content:center;background:rgba(255,255,255,.98)!important;border:1px solid rgba(255,255,255,.8);border-radius:25px;box-shadow:0 28px 85px rgba(0,0,0,.36),0 0 0 1px rgba(255,255,255,.05)}
+.nev-login-eyebrow{color:#c8102e;font-size:10px;font-weight:800;letter-spacing:1.7px}
+.nev-login-screen .login-form h2{margin:9px 0 7px!important;color:#171923;font-size:clamp(28px,4vw,35px)!important;letter-spacing:-1px}
+.nev-login-screen .login-subtitle{margin:0 0 24px!important;color:#7c8492;font-size:14px;line-height:1.55}
+.nev-login-screen .form-group{margin-bottom:17px}
+.nev-login-screen .form-group label{margin-bottom:8px;color:#252936;font-size:13px}
+.nev-login-screen .form-control{min-height:54px;padding:14px 15px;border:1px solid #e3e6ed;border-radius:12px;background:#f3f5fa;color:#171923;font-size:15px;transition:border-color .18s,box-shadow .18s,background .18s}
+.nev-login-screen .form-control:focus{border-color:#d94a62;background:#fff;box-shadow:0 0 0 4px rgba(213,16,47,.09)}
+.nev-login-password-wrap{position:relative}
+.nev-login-password-wrap .form-control{padding-right:54px}
+.nev-login-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;background:transparent;color:#697386;cursor:pointer}
+.nev-login-password-toggle:hover{background:#e9ebf1}
+.nev-login-screen .nev-login-submit{min-height:56px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(105deg,#f01d38,#b90d2c)!important;box-shadow:0 12px 24px rgba(213,16,47,.2);font-size:15px}
+.nev-login-screen .nev-login-submit:hover{box-shadow:0 16px 30px rgba(213,16,47,.28)}
+.nev-login-footnote{margin-top:22px;text-align:center;color:#858b96;font-size:11px;line-height:1.65}
+.nev-login-footnote strong{color:#565d69}
+.nev-login-security{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:13px;color:#9aa0aa;font-size:10px}
+.nev-login-security i{color:#c8102e}
+.nev-login-screen .nev-login-submit:focus-visible,.nev-login-password-toggle:focus-visible{outline:3px solid rgba(213,16,47,.35);outline-offset:3px}
+@media(max-width:800px){.nev-login-screen{padding:25px 16px!important;align-items:center!important}.nev-login-layout{max-width:440px;gap:21px}.nev-login-screen .nev-login-brand{display:flex!important}.nev-login-logo{width:94px;height:94px;margin-bottom:7px}.nev-login-brand h1{font-size:34px!important}.nev-login-caption{font-size:8px;letter-spacing:1.6px}.nev-login-screen .nev-login-card{padding:27px 23px!important;border-radius:22px}}
+@media(max-width:380px){.nev-login-screen{padding:19px 12px!important}.nev-login-layout{gap:17px}.nev-login-logo{width:82px;height:82px}.nev-login-brand h1{font-size:30px!important}.nev-login-screen .nev-login-card{padding:23px 18px!important}}
+@media(prefers-reduced-motion:reduce){.nev-login-screen *{transition:none!important}}
+</style>
+
 </head>
 
 <body>
@@ -1416,140 +1448,48 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 LOGIN
 ========================================================= -->
 
-<div id="loginScreen" class="login-screen">
-
-    <div class="login-box">
-
-        <div class="login-brand">
-
-            <div class="logo-circle">
-                <img src="nev-logo.png" alt="NEV Logo">
-            </div>
-
-            <h1>NEV Absenku</h1>
-
-            <p>
-                Sistem absensi digital untuk mengelola
-                kehadiran staf, kegiatan, QR attendance,
-                dan rekap absensi secara terintegrasi.
-            </p>
-
-            <div class="login-features">
-
-                <div class="login-feature">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>Absensi menggunakan QR otomatis</span>
-                </div>
-
-                <div class="login-feature">
-                    <i class="fa-solid fa-calendar"></i>
-                    <span>Jadwal kegiatan terintegrasi</span>
-                </div>
-
-                <div class="login-feature">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <span>Rekap dan laporan absensi</span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="login-form">
-
-            <h2>Selamat Datang</h2>
-
-            <p class="login-subtitle">
-                Masuk ke akun NEV Absenku
-            </p>
-
-            <div class="role-selector">
-
-                <button class="role-btn active"
-                        onclick="selectLoginRole('STAF',this)">
-                    <i class="fa-solid fa-user"></i><br>
-                    STAF
-                </button>
-
-                <button class="role-btn"
-                        onclick="selectLoginRole('HRD',this)">
-                    <i class="fa-solid fa-user-tie"></i><br>
-                    HRD
-                </button>
-
-                <button class="role-btn"
-                        onclick="selectLoginRole('KOOR KP',this)">
-                    <i class="fa-solid fa-users-gear"></i><br>
-                    Koor KP
-                </button>
-
-            </div>
-
-            <form onsubmit="login(event)">
-
+<div id="loginScreen" class="login-screen nev-login-screen">
+    <main class="nev-login-layout">
+        <header class="nev-login-brand" aria-label="NevAbsenku by Network Evolution">
+            <img class="nev-login-logo" src="./nev-logo.png?v=1" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
+            <h1>NevAbsenku</h1>
+            <p class="nev-login-by">byNetworkEvolution</p>
+            <span class="nev-login-caption">NETWORK EVOLUTION · ATTENDANCE SYSTEM</span>
+        </header>
+        <section class="login-form nev-login-card" aria-labelledby="nevLoginHeading">
+            <div class="nev-login-eyebrow">SECURE MEMBER ACCESS</div>
+            <h2 id="nevLoginHeading">Selamat Datang</h2>
+            <p class="login-subtitle">Masuk untuk melanjutkan ke akun NevAbsenku.</p>
+            <form onsubmit="login(event)" autocomplete="on">
                 <div class="form-group">
-
-                    <label for="loginUsername">Username</label>
-
-                    <input
-                        id="loginUsername"
-                        class="form-control"
-                        placeholder="Masukkan username"
-                        name="username"
-                        autocomplete="username"
-                        autocapitalize="none"
-                        spellcheck="false"
-                        required
-                    >
-
+                    <label for="loginUsername">Username / NIM</label>
+                    <input id="loginUsername" class="form-control" placeholder="Masukkan username atau NIM"
+                        name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
                 </div>
-
                 <div class="form-group">
-
                     <label for="loginPassword">Password</label>
-
-                    <div style="position:relative;">
-                        <input
-                            id="loginPassword"
-                            type="password"
-                            class="form-control"
-                            style="padding-right:48px;"
-                            placeholder="Masukkan password"
-                            name="password"
-                            autocomplete="current-password"
-                            required
-                        >
-                        <button
-                            id="toggleLoginPassword"
-                            type="button"
-                            onclick="toggleLoginPasswordVisibility()"
-                            aria-label="Tampilkan password"
-                            aria-pressed="false"
-                            title="Tampilkan password"
-                            style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#64748b;cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;"
-                        >
+                    <div class="nev-login-password-wrap">
+                        <input id="loginPassword" type="password" class="form-control"
+                            placeholder="Masukkan password" name="password" autocomplete="current-password" required>
+                        <button id="toggleLoginPassword" class="nev-login-password-toggle" type="button"
+                            onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan password"
+                            aria-pressed="false" title="Tampilkan password">
                             <i id="toggleLoginPasswordIcon" class="fa-solid fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
-
                 </div>
-
-                <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">
+                <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block nev-login-submit">
                     <span class="nev-login-spinner" aria-hidden="true"></span>
                     <i class="fa-solid fa-right-to-bracket nev-login-icon" aria-hidden="true"></i>
                     <span class="nev-login-normal-text">Masuk</span>
                     <span class="nev-login-loading-text">Memproses login...</span>
                 </button>
-
             </form>
-            <div style="margin-top:25px;text-align:center;font-size:10px;color:#999;">
-                Akun dibuat oleh HRD atau Koor KP melalui menu <b>Manajemen Akun</b>.
-            </div>
-
-        </div>
-
-    </div>
-
+            <div class="nev-login-footnote">Akun dikelola oleh HRD atau Koordinator KP melalui menu <strong>Manajemen Akun</strong>.</div>
+            <div class="nev-login-security"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                Akses aman berdasarkan akun terdaftar</div>
+        </section>
+    </main>
 </div>
 
 
@@ -4447,7 +4387,6 @@ STATE
 ========================================================= */
 
 let currentUser = null;
-let loginRole = "STAF";
 let currentQR = { hrd:null, koor:null };
 let html5QrCode = null;
 
@@ -4478,12 +4417,6 @@ function setDefaultDates(){
 /* =========================================================
 LOGIN
 ========================================================= */
-
-function selectLoginRole(role,button){
-    loginRole = role;
-    document.querySelectorAll(".role-btn").forEach(btn=>btn.classList.remove("active"));
-    button.classList.add("active");
-}
 
 /* =========================================================
 LOGIN LOADING — sebelumnya kode ini tersesat di dalam template
@@ -4534,13 +4467,12 @@ async function login(event){
   try{
     const result = await cloudPost("login", {
       username: username,
-      password: password,
-      role: loginRole
+      password: password
     }, 1);
 
     if(!result || !result.ok || !result.user){
       toast(
-        result?.error || "Username, password, atau role tidak sesuai.",
+        result?.error || "Username atau password tidak sesuai.",
         "error"
       );
       return;
