@@ -1438,6 +1438,13 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 @media(max-width:800px){.nev-login-screen{padding:25px 16px!important;align-items:center!important}.nev-login-layout{max-width:440px;gap:21px}.nev-login-screen .nev-login-brand{display:flex!important}.nev-login-logo{width:94px;height:94px;margin-bottom:7px}.nev-login-brand h1{font-size:34px!important}.nev-login-caption{font-size:8px;letter-spacing:1.6px}.nev-login-screen .nev-login-card{padding:27px 23px!important;border-radius:22px}}
 @media(max-width:380px){.nev-login-screen{padding:19px 12px!important}.nev-login-layout{gap:17px}.nev-login-logo{width:82px;height:82px}.nev-login-brand h1{font-size:30px!important}.nev-login-screen .nev-login-card{padding:23px 18px!important}}
 @media(prefers-reduced-motion:reduce){.nev-login-screen *{transition:none!important}}
+/* Refined centered brand composition */
+.nev-login-layout{width:min(100%,510px);align-items:center;gap:22px}
+.nev-login-screen .nev-login-brand{width:100%;max-width:440px;align-self:center;margin-inline:auto;padding:6px 0 0!important;align-items:center;justify-content:center;text-align:center}
+.nev-login-logo{width:clamp(104px,12vw,118px);height:clamp(104px,12vw,118px);max-width:100%;aspect-ratio:1/1;object-fit:contain;display:block;align-self:center;margin:0 auto 12px!important;transform:translateX(0)}
+.nev-login-brand h1,.nev-login-brand .nev-login-by,.nev-login-caption{width:100%;text-align:center;align-self:center}
+@media(max-width:800px){.nev-login-layout{gap:20px}.nev-login-screen .nev-login-brand{max-width:100%;padding-top:4px!important}.nev-login-logo{width:104px;height:104px;margin-bottom:10px!important}}
+@media(max-width:380px){.nev-login-logo{width:96px;height:96px}}
 </style>
 
 </head>
