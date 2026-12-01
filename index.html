@@ -1467,6 +1467,122 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   .nev-login-screen .nev-login-logo{width:100px!important;height:100px!important}
 }
 .nev-login-screen .nev-login-brand h1 .nev-brand-accent{color:var(--red)!important}
+
+/* MOBILE LOGIN — fixed single-screen layout; app pages remain scrollable */
+@media(max-width:800px){
+  html:has(#loginScreen:not(.hidden)),
+  body:has(#loginScreen:not(.hidden)){
+    width:100%!important;height:100%!important;min-height:0!important;
+    overflow:hidden!important;overscroll-behavior:none!important;
+  }
+  body:has(#loginScreen:not(.hidden)){position:fixed!important;inset:0!important}
+  .nev-login-screen{
+    position:fixed!important;inset:0!important;
+    width:100%!important;height:100vh!important;height:100dvh!important;
+    min-height:0!important;max-height:100dvh!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    overflow-x:hidden!important;overflow-y:hidden!important;
+    padding:clamp(7px,1.5dvh,13px) 12px!important;
+    align-items:center!important;justify-content:center!important;
+    overscroll-behavior:none!important;touch-action:pan-x!important;
+  }
+  .nev-login-layout{
+    width:min(100%,440px)!important;height:100%!important;
+    max-height:100%!important;min-height:0!important;
+    margin:0 auto!important;padding:0!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:center!important;
+    gap:clamp(7px,1.25dvh,12px)!important;
+    overflow:hidden!important;
+  }
+  .nev-login-screen .nev-login-brand{
+    flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+    min-height:0!important;padding:0!important;margin:0!important;
+    gap:0!important;
+  }
+  .nev-login-screen .nev-login-logo{
+    width:clamp(54px,9dvh,76px)!important;
+    height:clamp(54px,9dvh,76px)!important;
+    margin:0 auto 4px!important;
+  }
+  .nev-login-screen .nev-login-brand h1{
+    font-size:clamp(25px,4.5dvh,32px)!important;
+    line-height:1.05!important;letter-spacing:-1.2px!important;
+  }
+  .nev-login-screen .nev-login-caption{
+    margin-top:5px!important;font-size:7px!important;
+    line-height:1.2!important;letter-spacing:1.35px!important;
+  }
+  .nev-login-screen .nev-login-card{
+    flex:0 1 auto!important;width:100%!important;min-height:0!important;
+    max-height:calc(100% - 1px)!important;box-sizing:border-box!important;
+    overflow:hidden!important;
+    padding:clamp(13px,2.1dvh,19px) clamp(15px,4vw,21px)!important;
+    border-radius:19px!important;
+  }
+  .nev-login-eyebrow{font-size:9px!important;letter-spacing:1.35px!important}
+  .nev-login-screen .login-form h2{
+    margin:4px 0 3px!important;
+    font-size:clamp(21px,3.6dvh,26px)!important;line-height:1.1!important;
+  }
+  .nev-login-screen .login-subtitle{
+    margin:0 0 clamp(7px,1.2dvh,11px)!important;
+    font-size:12px!important;line-height:1.35!important;
+  }
+  .nev-login-screen .form-group{margin-bottom:clamp(6px,1.1dvh,9px)!important}
+  .nev-login-screen .form-group label{
+    margin-bottom:4px!important;font-size:12px!important;line-height:1.2!important;
+  }
+  .nev-login-screen .form-control{
+    min-height:42px!important;height:42px!important;
+    padding:8px 12px!important;border-radius:10px!important;
+    font-size:14px!important;box-sizing:border-box!important;
+  }
+  .nev-login-password-wrap .form-control{padding-right:48px!important}
+  .nev-login-password-toggle{width:36px!important;height:36px!important;right:4px!important}
+  .nev-login-screen .nev-login-submit{
+    min-height:44px!important;height:44px!important;
+    margin-top:3px!important;padding:8px 14px!important;
+    border-radius:11px!important;font-size:14px!important;
+  }
+  .nev-login-footnote{
+    margin-top:clamp(8px,1.4dvh,12px)!important;
+    font-size:9px!important;line-height:1.4!important;
+  }
+  .nev-login-security{
+    margin-top:7px!important;gap:6px!important;
+    font-size:9px!important;line-height:1.25!important;
+  }
+}
+@media(max-width:380px) and (max-height:700px){
+  .nev-login-screen{padding:6px 10px!important}
+  .nev-login-layout{gap:6px!important}
+  .nev-login-screen .nev-login-logo{
+    width:50px!important;height:50px!important;margin-bottom:3px!important;
+  }
+  .nev-login-screen .nev-login-brand h1{font-size:23px!important}
+  .nev-login-screen .nev-login-caption{margin-top:3px!important;font-size:6px!important}
+  .nev-login-screen .nev-login-card{padding:11px 13px!important;border-radius:16px!important}
+  .nev-login-screen .login-subtitle{margin-bottom:6px!important}
+  .nev-login-screen .form-group{margin-bottom:5px!important}
+  .nev-login-screen .form-control{height:39px!important;min-height:39px!important}
+  .nev-login-screen .nev-login-submit{height:41px!important;min-height:41px!important}
+  .nev-login-footnote{margin-top:6px!important;font-size:8px!important}
+  .nev-login-security{margin-top:5px!important;font-size:8px!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+  .nev-login-screen{padding:5px 12px!important}
+  .nev-login-layout{gap:5px!important}
+  .nev-login-screen .nev-login-brand{display:none!important}
+  .nev-login-screen .nev-login-card{padding:9px 16px!important}
+  .nev-login-screen .login-subtitle{margin-bottom:5px!important}
+  .nev-login-screen .form-group{margin-bottom:5px!important}
+  .nev-login-screen .form-control{height:36px!important;min-height:36px!important}
+  .nev-login-screen .nev-login-submit{height:38px!important;min-height:38px!important}
+  .nev-login-footnote{margin-top:5px!important}
+  .nev-login-security{margin-top:3px!important}
+}
+
 </style>
 
 </head>
