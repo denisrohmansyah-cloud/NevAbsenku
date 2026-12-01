@@ -234,7 +234,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     --green:#16a34a;
     --orange:#f59e0b;
     --blue:#2563eb;
-    --danger:#dc2626;
+    --danger:#e50914;
     --sidebar:260px;
 }
 
@@ -336,7 +336,7 @@ button{
 }
 
 .login-feature i{
-    color:#ff3b45;
+    color:#e50914;
 }
 
 .login-form{
@@ -933,8 +933,8 @@ td{
 }
 
 .badge-alpha{
-    background:#fee2e2;
-    color:#b91c1c;
+    background:#fff1f2;
+    color:#b80710;
 }
 
 .badge-dispen{
@@ -1010,7 +1010,7 @@ td{
 
 .illustration-icon{
     font-size:80px;
-    color:#ff2732;
+    color:#e50914;
     margin-bottom:20px;
 }
 
@@ -1302,7 +1302,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 }
 .nev-loader-title{
     font-size:30px;font-weight:800;letter-spacing:.5px;
-    background:linear-gradient(90deg,#fff,#ff4650,#fff);
+    background:linear-gradient(90deg,#fff,#e50914,#fff);
     background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
     animation:nevTextShine 2s linear infinite;
 }
@@ -1324,7 +1324,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 .recap-note{font-size:11px;color:#777;margin:-6px 0 14px;line-height:1.5;}
 .recap-row{cursor:pointer;}
 .recap-row:hover td{background:#fafafa;}
-.danger-zone{border:1px solid #fecaca;background:#fff5f5;}
+.danger-zone{border:1px solid #ffd6dc;background:#fff1f2;}
 </style>
 
 <style id="nev-login-loading-style">
@@ -1384,12 +1384,12 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 #staffCalendar .staff-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
 #staffCalendar .staff-cal-weekday{text-align:center;padding:9px 2px;color:#6b7280;font-size:13px;font-weight:700}
 #staffCalendar .staff-cal-day{position:relative;min-height:76px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#111827;display:flex;align-items:flex-start;justify-content:center;padding:12px 6px;cursor:pointer;font:inherit}
-#staffCalendar .staff-cal-day:hover{border-color:#dc2626;background:#fff7f7}
+#staffCalendar .staff-cal-day:hover{border-color:#e50914;background:#fff1f2}
 #staffCalendar .staff-cal-day.is-outside{visibility:hidden;pointer-events:none}
-#staffCalendar .staff-cal-day.is-today .staff-cal-number{outline:1px solid #dc2626;border-radius:50%;padding:3px 7px}
-#staffCalendar .staff-cal-day.is-selected{background:#fff1f2;border:2px solid #dc2626}
+#staffCalendar .staff-cal-day.is-today .staff-cal-number{outline:1px solid #e50914;border-radius:50%;padding:3px 7px}
+#staffCalendar .staff-cal-day.is-selected{background:#fff1f2;border:2px solid #e50914}
 #staffCalendar .staff-cal-legend{display:flex;align-items:center;gap:8px;color:#6b7280;font-size:13px;margin-top:12px}
-#staffCalendar .staff-cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626}
+#staffCalendar .staff-cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e50914}
 #staffCalendar .staff-cal-day .staff-cal-dot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}
 #staffCalendar .staff-cal-details{border-top:1px solid #e5e7eb;margin-top:18px;padding-top:16px}
 #staffCalendar .staff-cal-details h4{margin:0 0 12px;text-transform:capitalize}
@@ -1399,7 +1399,7 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 #staffCalendar .staff-cal-status{font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;white-space:nowrap;background:#f3f4f6;color:#374151}
 #staffCalendar .staff-cal-status.success{background:#dcfce7;color:#166534}
 #staffCalendar .staff-cal-status.warning{background:#fef3c7;color:#92400e}
-#staffCalendar .staff-cal-status.danger{background:#fee2e2;color:#991b1b}
+#staffCalendar .staff-cal-status.danger{background:#fff1f2;color:#b80710}
 #staffCalendar .staff-cal-empty{padding:18px;border-radius:10px;background:#f9fafb;color:#6b7280;text-align:center}
 @media(max-width:640px){#staffCalendar .staff-cal-shell{padding:12px}#staffCalendar .staff-cal-grid{gap:4px}#staffCalendar .staff-cal-day{min-height:48px;padding:8px 2px;font-size:13px}#staffCalendar .staff-cal-weekday{font-size:11px}#staffCalendar .staff-cal-toolbar{gap:6px}#staffCalendar .staff-cal-toolbar h4{min-width:0;flex:1;font-size:15px}#staffCalendar .staff-cal-event{align-items:flex-start;flex-direction:column}}
 </style>
@@ -1409,34 +1409,35 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="staff-mobile.css?v=8">
     <link rel="stylesheet" href="documents.css?v=1">
 <style id="nev-login-refresh">
-.nev-login-screen{min-height:100vh!important;min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:34px 20px!important;overflow-x:hidden;background:radial-gradient(ellipse at 13% 22%,rgba(213,16,47,.25),transparent 38%),radial-gradient(ellipse at 88% 82%,rgba(120,12,38,.17),transparent 34%),linear-gradient(135deg,#151014 0%,#09090d 54%,#111116 100%)!important}
+.nev-login-screen{min-height:100vh!important;min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:34px 20px!important;overflow-x:hidden;background:radial-gradient(ellipse at 13% 22%,rgba(229,9,20,.25),transparent 38%),radial-gradient(ellipse at 88% 82%,rgba(120,12,38,.17),transparent 34%),linear-gradient(135deg,#151014 0%,#09090d 54%,#111116 100%)!important}
 .nev-login-layout{width:min(100%,510px);display:flex;flex-direction:column;align-items:center;gap:26px;margin:auto}
 .nev-login-screen .nev-login-brand{width:100%;display:flex!important;visibility:visible!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;background:transparent!important;color:#fff!important;text-align:center;gap:0}
-.nev-login-logo{display:block;width:clamp(88px,14vw,126px);height:clamp(88px,14vw,126px);object-fit:contain;margin:0 auto 9px;filter:drop-shadow(0 10px 28px rgba(213,16,47,.2))}
+.nev-login-logo{display:block;width:clamp(88px,14vw,126px);height:clamp(88px,14vw,126px);object-fit:contain;margin:0 auto 9px;filter:drop-shadow(0 10px 28px rgba(229,9,20,.2))}
 .nev-login-brand h1{margin:0!important;color:#fff!important;font-size:clamp(32px,5vw,43px)!important;line-height:1.08;font-weight:850;letter-spacing:-1.8px}
 .nev-login-brand .nev-login-by{margin:10px 0 0!important;color:#f0a4b1!important;font-size:15px;letter-spacing:.45px;line-height:1.4}
 .nev-login-caption{margin-top:12px;color:#85838c;font-size:9px;font-weight:700;letter-spacing:2px}
 .nev-login-screen .nev-login-card{width:100%;padding:clamp(26px,5vw,42px)!important;display:flex;flex-direction:column;justify-content:center;background:rgba(255,255,255,.98)!important;border:1px solid rgba(255,255,255,.8);border-radius:25px;box-shadow:0 28px 85px rgba(0,0,0,.36),0 0 0 1px rgba(255,255,255,.05)}
-.nev-login-eyebrow{color:#c8102e;font-size:10px;font-weight:800;letter-spacing:1.7px;text-align:center;width:100%}
+.nev-login-eyebrow{color:#e50914;font-size:10px;font-weight:800;letter-spacing:1.7px;text-align:center;width:100%}
 .nev-login-screen .login-form h2{width:100%;margin:9px 0 7px!important;color:#171923;font-size:clamp(28px,4vw,35px)!important;letter-spacing:-1px;text-align:center}
 .nev-login-screen .login-subtitle{width:100%;margin:0 0 24px!important;color:#7c8492;font-size:14px;line-height:1.55;text-align:center}
 .nev-login-screen .form-group{margin-bottom:17px}
 .nev-login-screen .form-group label{margin-bottom:8px;color:#252936;font-size:13px}
 .nev-login-screen .form-control{min-height:54px;padding:14px 15px;border:1px solid #e3e6ed;border-radius:12px;background:#f3f5fa;color:#171923;font-size:15px;transition:border-color .18s,box-shadow .18s,background .18s}
-.nev-login-screen .form-control:focus{border-color:#d94a62;background:#fff;box-shadow:0 0 0 4px rgba(213,16,47,.09)}
+.nev-login-screen .form-control:focus{border-color:#e50914;background:#fff;box-shadow:0 0 0 4px rgba(229,9,20,.09)}
 .nev-login-password-wrap{position:relative}
 .nev-login-password-wrap .form-control{padding-right:54px}
 .nev-login-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;background:transparent;color:#697386;cursor:pointer}
 .nev-login-password-toggle:hover{background:#e9ebf1}
-.nev-login-screen .nev-login-submit{min-height:56px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(105deg,#f01d38,#b90d2c)!important;box-shadow:0 12px 24px rgba(213,16,47,.2);font-size:15px}
-.nev-login-screen .nev-login-submit:hover{box-shadow:0 16px 30px rgba(213,16,47,.28)}
+.nev-login-screen .nev-login-submit{min-height:56px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(105deg,#e50914,#b80710)!important;box-shadow:0 12px 24px rgba(229,9,20,.2);font-size:15px}
+.nev-login-screen .nev-login-submit:hover{box-shadow:0 16px 30px rgba(229,9,20,.28)}
 .nev-login-footnote{margin-top:22px;text-align:center;color:#858b96;font-size:11px;line-height:1.65}
 .nev-login-footnote strong{color:#565d69}
 .nev-login-security{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:13px;color:#9aa0aa;font-size:10px}
-.nev-login-security i{color:#c8102e}
-.nev-login-screen .nev-login-submit:focus-visible,.nev-login-password-toggle:focus-visible{outline:3px solid rgba(213,16,47,.35);outline-offset:3px}
+.nev-login-security i{color:#e50914}
+.nev-login-screen .nev-login-submit:focus-visible,.nev-login-password-toggle:focus-visible{outline:3px solid rgba(229,9,20,.35);outline-offset:3px}
 @media(max-width:800px){.nev-login-screen{padding:25px 16px!important;align-items:center!important}.nev-login-layout{max-width:440px;gap:21px}.nev-login-screen .nev-login-brand{display:flex!important}.nev-login-logo{width:94px;height:94px;margin-bottom:7px}.nev-login-brand h1{font-size:34px!important}.nev-login-caption{font-size:8px;letter-spacing:1.6px}.nev-login-screen .nev-login-card{padding:27px 23px!important;border-radius:22px}}
-@media(max-width:380px){.nev-login-screen{padding:19px 12px!important}.nev-login-layout{gap:17px}.nev-login-logo{width:82px;height:82px}.nev-login-brand h1{font-size:30px!important}.nev-login-screen .nev-login-card{padding:23px 18px!important}}
+@media(max-width:380px){.nev-login-screen{padding:19px 12px!important}.nev-login-layout{gap:17px}.nev-login-logo{width:82px;height:82px}.nev-login-screen .nev-login-brand h1 .nev-brand-accent{color:var(--red)!important}
+.nev-login-brand h1{font-size:30px!important}.nev-login-screen .nev-login-card{padding:23px 18px!important}}
 @media(prefers-reduced-motion:reduce){.nev-login-screen *{transition:none!important}}
 /* NEV header: explicit grid centering + refreshed logo cache */
 .nev-login-layout{width:min(100%,510px);margin-inline:auto;align-items:center;gap:22px}
@@ -1480,7 +1481,7 @@ LOGIN
     <main class="nev-login-layout">
         <header class="nev-login-brand" aria-label="NevAbsenku by Network Evolution">
             <img class="nev-login-logo" src="./nev-logo-transparent-v2.png?v=2" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
-            <h1>NevAbsenku</h1>
+            <h1><span class="nev-brand-accent">Nev</span>Absenku</h1>
             
             <span class="nev-login-caption">NETWORK EVOLUTION · ATTENDANCE SYSTEM</span>
         </header>
@@ -2030,7 +2031,7 @@ APP
                                 <p
                                     id="permitNoSessionHint"
                                     class="hidden"
-                                    style="font-size:11px;color:#b91c1c;margin-top:6px;">
+                                    style="font-size:11px;color:#b80710;margin-top:6px;">
                                     Tidak ada kegiatan hari ini yang dapat diajukan izin/sakit.
                                 </p>
 
@@ -5523,7 +5524,7 @@ function updateScannerStatus(message,type){
     if(type==="success"){
         el.style.background="#dcfce7"; el.style.color="#15803d";
     }else if(type==="error"){
-        el.style.background="#fee2e2"; el.style.color="#b91c1c";
+        el.style.background="#fff1f2"; el.style.color="#b80710";
     }else{
         el.style.background="#f7f7f7"; el.style.color="#555";
     }
@@ -6089,7 +6090,7 @@ function attendanceTable(data,canEdit){
                 </thead>
                 <tbody>
                     ${data.map(a=>`
-                        <tr${a.virtual ? ' style="background:#fff7f7;"' : ''}>
+                        <tr${a.virtual ? ' style="background:#fff1f2;"' : ''}>
                             <td>${escapeHTML(a.userName)}</td>
                             <td>${escapeHTML(a.activity)}</td>
                             <td>${escapeHTML(a.division)}</td>
@@ -6313,7 +6314,7 @@ function renderHRDReport(){
         container.innerHTML=emptyHTML("fa-table-list", "Tidak ada data sesuai filter."); return;
     }
     const alphaAuto=data.filter(a=>a.virtual).length;
-    const note=alphaAuto ? `<p style="font-size:12px;color:#b91c1c;margin-bottom:10px;"><i class="fa-solid fa-circle-info"></i> ${alphaAuto} baris Alpha otomatis (staf tidak absen pada QR yang sudah dinonaktifkan). Gunakan tombol edit bila staf ternyata hadir/izin.</p>` : "";
+    const note=alphaAuto ? `<p style="font-size:12px;color:#b80710;margin-bottom:10px;"><i class="fa-solid fa-circle-info"></i> ${alphaAuto} baris Alpha otomatis (staf tidak absen pada QR yang sudah dinonaktifkan). Gunakan tombol edit bila staf ternyata hadir/izin.</p>` : "";
     container.innerHTML=note+attendanceTable(data,true);
 }
 
