@@ -1438,13 +1438,33 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 @media(max-width:800px){.nev-login-screen{padding:25px 16px!important;align-items:center!important}.nev-login-layout{max-width:440px;gap:21px}.nev-login-screen .nev-login-brand{display:flex!important}.nev-login-logo{width:94px;height:94px;margin-bottom:7px}.nev-login-brand h1{font-size:34px!important}.nev-login-caption{font-size:8px;letter-spacing:1.6px}.nev-login-screen .nev-login-card{padding:27px 23px!important;border-radius:22px}}
 @media(max-width:380px){.nev-login-screen{padding:19px 12px!important}.nev-login-layout{gap:17px}.nev-login-logo{width:82px;height:82px}.nev-login-brand h1{font-size:30px!important}.nev-login-screen .nev-login-card{padding:23px 18px!important}}
 @media(prefers-reduced-motion:reduce){.nev-login-screen *{transition:none!important}}
-/* Refined centered brand composition */
-.nev-login-layout{width:min(100%,510px);align-items:center;gap:22px}
-.nev-login-screen .nev-login-brand{width:100%;max-width:440px;align-self:center;margin-inline:auto;padding:6px 0 0!important;align-items:center;justify-content:center;text-align:center}
-.nev-login-logo{width:clamp(104px,12vw,118px);height:clamp(104px,12vw,118px);max-width:100%;aspect-ratio:1/1;object-fit:contain;display:block;align-self:center;margin:0 auto 12px!important;transform:translateX(0)}
-.nev-login-brand h1,.nev-login-brand .nev-login-by,.nev-login-caption{width:100%;text-align:center;align-self:center}
-@media(max-width:800px){.nev-login-layout{gap:20px}.nev-login-screen .nev-login-brand{max-width:100%;padding-top:4px!important}.nev-login-logo{width:104px;height:104px;margin-bottom:10px!important}}
-@media(max-width:380px){.nev-login-logo{width:96px;height:96px}}
+/* NEV header: explicit grid centering + refreshed logo cache */
+.nev-login-layout{width:min(100%,510px);margin-inline:auto;align-items:center;gap:22px}
+.nev-login-screen .nev-login-brand{
+  box-sizing:border-box;width:100%;max-width:440px;min-width:0;
+  display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;
+  align-self:center;margin:0 auto!important;padding:6px 0 0!important;
+  text-align:center!important;
+}
+.nev-login-screen .nev-login-logo{
+  box-sizing:border-box;display:block;position:static;justify-self:center;align-self:center;
+  width:clamp(108px,12vw,120px)!important;height:clamp(108px,12vw,120px)!important;
+  max-width:100%;aspect-ratio:1/1;object-fit:contain;
+  margin:0 auto 12px!important;transform:none!important;
+}
+.nev-login-screen .nev-login-brand h1,
+.nev-login-screen .nev-login-brand .nev-login-by,
+.nev-login-screen .nev-login-brand .nev-login-caption{
+  display:block;width:100%;justify-self:center;align-self:center;text-align:center!important;
+}
+@media(max-width:800px){
+  .nev-login-layout{gap:20px}
+  .nev-login-screen .nev-login-brand{max-width:100%;padding-top:4px!important}
+  .nev-login-screen .nev-login-logo{width:108px!important;height:108px!important;margin-bottom:10px!important}
+}
+@media(max-width:380px){
+  .nev-login-screen .nev-login-logo{width:100px!important;height:100px!important}
+}
 </style>
 
 </head>
@@ -1458,7 +1478,7 @@ LOGIN
 <div id="loginScreen" class="login-screen nev-login-screen">
     <main class="nev-login-layout">
         <header class="nev-login-brand" aria-label="NevAbsenku by Network Evolution">
-            <img class="nev-login-logo" src="./nev-logo-clean.svg?v=1" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
+            <img class="nev-login-logo" src="./nev-logo-clean.svg?v=2" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
             <h1>NevAbsenku</h1>
             <p class="nev-login-by">byNetworkEvolution</p>
             <span class="nev-login-caption">NETWORK EVOLUTION · ATTENDANCE SYSTEM</span>
