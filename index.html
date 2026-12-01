@@ -1447,9 +1447,10 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   text-align:center!important;
 }
 .nev-login-screen .nev-login-logo{
-  box-sizing:border-box;display:block;position:static;justify-self:center;align-self:center;
-  width:clamp(108px,12vw,120px)!important;height:clamp(108px,12vw,120px)!important;
-  max-width:100%;aspect-ratio:1/1;object-fit:contain;
+  box-sizing:border-box;display:block!important;visibility:visible!important;opacity:1!important;
+  position:static;justify-self:center;align-self:center;
+  width:clamp(108px,12vw,120px)!important;height:108px!important;
+  max-width:100%;aspect-ratio:auto;object-fit:contain;
   margin:24px auto 12px!important;transform:none!important;
 }
 .nev-login-screen .nev-login-brand h1,
@@ -1478,7 +1479,7 @@ LOGIN
 <div id="loginScreen" class="login-screen nev-login-screen">
     <main class="nev-login-layout">
         <header class="nev-login-brand" aria-label="NevAbsenku by Network Evolution">
-            <img class="nev-login-logo" src="./nev-logo-transparent.png?v=1" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
+            <img class="nev-login-logo" src="./nev-logo-transparent-v2.png?v=2" alt="Logo resmi Network Evolution" width="132" height="132" fetchpriority="high">
             <h1>NevAbsenku</h1>
             <p class="nev-login-by">byNetworkEvolution</p>
             <span class="nev-login-caption">NETWORK EVOLUTION · ATTENDANCE SYSTEM</span>
