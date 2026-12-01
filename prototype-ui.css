@@ -1,9 +1,9 @@
 /* NEV Absenku — first production UI layer inspired by the approved prototype.
    Presentation-only: do not change routing, auth, data, or attendance behavior. */
 :root{
-  --nev-ui-red:#C8102E;
-  --nev-ui-red-dark:#9E0B22;
-  --nev-ui-red-soft:#FFF1F3;
+  --nev-ui-red:#E50914;
+  --nev-ui-red-dark:#B80710;
+  --nev-ui-red-soft:#FFF1F2;
   --nev-ui-sidebar:#1E1E2D;
   --nev-ui-sidebar-hover:#2B2B40;
   --nev-ui-surface:#FFFFFF;
@@ -18,7 +18,7 @@ body{background:var(--nev-ui-canvas)}
 #sidebar{background:var(--nev-ui-sidebar)}
 #sidebar .menu-item{border-radius:10px}
 #sidebar .menu-item.active{
-  background:rgba(200,16,46,.2);
+  background:rgba(229,9,20,.2);
   border-left:3px solid var(--nev-ui-red);
 }
 #sidebar .menu-item:focus-visible,
@@ -51,7 +51,7 @@ a:focus-visible{
 .form-control{border-radius:11px}
 .form-control:focus{
   border-color:var(--nev-ui-red);
-  box-shadow:0 0 0 3px rgba(200,16,46,.1);
+  box-shadow:0 0 0 3px rgba(229,9,20,.1);
 }
 #nevBottomNav{
   background:rgba(255,255,255,.97);
