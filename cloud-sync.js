@@ -841,9 +841,9 @@ window.login = async function(event){
     const username=(document.getElementById("loginUsername")?.value||"").trim();
     const password=document.getElementById("loginPassword")?.value||"";
     try{
-        const result=await cloudPost("login",{username,password,role:loginRole},1);
+        const result=await cloudPost("login",{username,password},1);
         if(!result || !result.ok || !result.user){
-            toast(result?.error||"Username, password, atau role tidak sesuai.","error");
+            toast(result?.error||"Username atau password tidak sesuai.","error");
             return;
         }
         currentUser=result.user;
