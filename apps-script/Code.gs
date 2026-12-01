@@ -1711,8 +1711,6 @@ function doPost(e){
     if(action==="login"){
       const username=String(body.data && body.data.username || "").trim().slice(0,64);
       const password=String(body.data && body.data.password || "").slice(0,200);
-      const role=String(body.data && body.data.role || "");
-
       const cache=CacheService.getScriptCache();
       const key=loginKey_(username);
       const fails=Number(cache.get(key)||0);
@@ -1722,14 +1720,15 @@ function doPost(e){
 
       const users=usersCached_();
       const hash=hashPassword_(password);
+      // Role tidak dikirim dari browser. Server menentukan role dari akun
+      // yang cocok dengan username dan password terverifikasi.
       const user=users.find(u=>
         String(u.username).toLowerCase()===username.toLowerCase() &&
-        String(u.role)===role &&
         String(u.password)===hash
       );
       if(!user){
         cache.put(key,String(fails+1),LOGIN_LOCK_SEC);
-        return jsonResponse_({ok:false,error:"Username, password, atau role tidak sesuai."});
+        return jsonResponse_({ok:false,error:"Username atau password tidak sesuai."});
       }
 
       cache.remove(key);
