@@ -129,39 +129,4 @@
   finally{if(button){button.disabled=false;button.removeAttribute("aria-busy");}}
  };
 
- let moreDialog=null;
- function closeMoreDialog(){
-  if(!moreDialog)return;
-  moreDialog.remove();moreDialog=null;
-  document.body.classList.remove("staff-more-open");
- }
- window.staffOpenMore=function(){
-  if(!currentUser||currentUser.role!=="STAF")return;
-  if(moreDialog){closeMoreDialog();return;}
-  const items=[
-   {page:"staf-calendar",label:"Kalender",desc:"Lihat jadwal kegiatan",icon:"fa-calendar-days"},
-   {page:"staf-history",label:"Riwayat Absensi",desc:"Periksa catatan kehadiran",icon:"fa-clock-rotate-left"},
-   {page:"settings",label:"Pengaturan",desc:"Atur akun dan aplikasi",icon:"fa-user-gear"}
-  ];
-  moreDialog=document.createElement("div");
-  moreDialog.className="staff-more-overlay";
-  moreDialog.innerHTML='<section class="staff-more-sheet" role="dialog" aria-modal="true" aria-labelledby="staffMoreTitle"><header><div><h2 id="staffMoreTitle">Lainnya</h2><p>Menu tambahan akun STAF</p></div><button type="button" class="staff-more-close" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button></header><div class="staff-more-grid"></div></section>';
-  const grid=moreDialog.querySelector(".staff-more-grid");
-  items.forEach(item=>{
-   const button=document.createElement("button");
-   button.type="button";button.className="staff-more-item";button.dataset.page=item.page;
-   button.innerHTML='<span class="staff-more-icon"><i class="fa-solid '+item.icon+'"></i></span><span><strong>'+item.label+'</strong><small>'+item.desc+'</small></span><i class="fa-solid fa-chevron-right staff-more-arrow"></i>';
-   grid.appendChild(button);
-  });
-  document.body.appendChild(moreDialog);document.body.classList.add("staff-more-open");
-  moreDialog.addEventListener("click",event=>{
-   if(event.target===moreDialog||event.target.closest(".staff-more-close")){closeMoreDialog();return;}
-   const button=event.target.closest("[data-page]");
-   if(button){const page=button.dataset.page;closeMoreDialog();if(typeof showPage==="function")showPage(page);}
-  });
-  document.addEventListener("keydown",function onEscape(event){
-   if(event.key==="Escape"){closeMoreDialog();document.removeEventListener("keydown",onEscape);}
-  });
-  moreDialog.querySelector(".staff-more-close").focus();
- };
-})();
+ })();
