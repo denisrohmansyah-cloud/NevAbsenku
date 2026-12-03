@@ -122,6 +122,18 @@ Checklist manual ringkas untuk setiap rilis NEV Absenku. Tandai hasil uji dan br
 - [ ] Menu dan halaman Kegiatan tidak tampil/terakses oleh STAF.
 
 
+## Pengaduan STAF ke HRD
+- [ ] STAF dapat mengirim pengaduan dengan kategori, judul, dan deskripsi yang tervalidasi.
+- [ ] Sheet Complaints dibuat otomatis dengan header yang sesuai saat pertama kali digunakan.
+- [ ] Pengaduan baru berstatus Menunggu dan identitas pengirim diambil dari sesi server.
+- [ ] STAF hanya dapat membaca pengaduan miliknya sendiri; STAF lain tidak dapat membaca detailnya.
+- [ ] HRD dapat membaca seluruh pengaduan dan memperbarui status menjadi Diproses, Selesai, atau Ditolak.
+- [ ] Catatan tindak lanjut HRD terlihat pada riwayat pengaduan STAF.
+- [ ] KOOR KP dan request tanpa sesi ditolak oleh backend.
+- [ ] Request retry dengan requestId yang sama tidak membuat pengaduan duplikat.
+- [ ] Pengaduan tetap tersimpan setelah halaman dimuat ulang; sheet operasional lama tidak berubah.
+- [ ] Deskripsi dan tanggapan ditampilkan dengan escaping agar teks tidak dieksekusi sebagai HTML.
+
 ## Pusat Dokumen
 - [ ] HRD dapat upload PDF dan seluruh ekstensi yang diizinkan hingga batas 3 MiB; file lebih besar, ekstensi/MIME tidak sesuai ditolak.
 - [ ] Upload menyimpan file privat ke folder `NEV Absenku - Pusat Dokumen` dan metadata ke sheet `Documents`.
