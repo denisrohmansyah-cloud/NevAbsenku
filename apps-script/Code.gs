@@ -1705,7 +1705,7 @@ function restoreDocument_(actor,data){
    STAF hanya dapat membuat dan membaca pengaduan miliknya.
    HRD dapat membaca seluruh pengaduan dan memperbarui status.
 ========================================================= */
-const COMPLAINT_HEADERS_ = ["id","submittedAt","staffId","staffName","username","division","category","subject","description","status","reviewedBy","reviewedByName","reviewedAt","reviewNote"];
+const COMPLAINT_HEADERS_ = ["id","requestId","submittedAt","staffId","staffName","username","division","category","subject","description","status","reviewedBy","reviewedByName","reviewedAt","reviewNote"];
 const COMPLAINT_CATEGORIES_ = ["Perilaku","Organisasi","Fasilitas","Komunikasi","Lainnya"];
 const COMPLAINT_STATUSES_ = ["Menunggu","Diproses","Selesai","Ditolak"];
 
@@ -1733,11 +1733,15 @@ function getComplaints_(actor){
 
 function submitComplaint_(actor,data){
   if(actor.role!=="STAF")throw new Error("Hanya STAF yang dapat mengirim pengaduan.");
+  const requestId=String(data.requestId||"").trim();
+  if(!/^[A-Za-z0-9_-]{12,80}$/.test(requestId))throw new Error("ID permintaan pengaduan tidak valid.");
+  const existing=complaintRows_().find(row=>row.requestId===requestId&&row.staffId===actor.id);
+  if(existing)return {ok:true,record:existing,duplicate:true};
   const category=String(data.category||"").trim(),subject=str_(data.subject,120),description=multiline_(data.description,3000);
   if(COMPLAINT_CATEGORIES_.indexOf(category)<0)throw new Error("Kategori pengaduan tidak valid.");
   if(!subject||subject.length<5)throw new Error("Judul pengaduan minimal 5 karakter.");
   if(!description||description.length<20)throw new Error("Isi pengaduan minimal 20 karakter.");
-  const record={id:"CMP-"+Utilities.getUuid(),submittedAt:new Date().toISOString(),staffId:actor.id,staffName:str_(actor.name,100)||"",username:str_(actor.username,32)||"",division:str_(actor.division,40)||"",category,subject,description,status:"Menunggu",reviewedBy:"",reviewedByName:"",reviewedAt:"",reviewNote:""};
+  const record={id:"CMP-"+Utilities.getUuid(),requestId:requestId,submittedAt:new Date().toISOString(),staffId:actor.id,staffName:str_(actor.name,100)||"",username:str_(actor.username,32)||"",division:str_(actor.division,40)||"",category,subject,description,status:"Menunggu",reviewedBy:"",reviewedByName:"",reviewedAt:"",reviewNote:""};
   const sh=complaintSheet_(),row=sh.getLastRow()+1;
   sh.getRange(row,1,1,COMPLAINT_HEADERS_.length).setNumberFormat("@").setValues([COMPLAINT_HEADERS_.map(key=>record[key]===undefined?"":String(record[key]))]);
   auditEvent_(actor,"complaint.submit","complaint",record.id,"STAF mengirim pengaduan kategori "+category+".");return {ok:true,record};
