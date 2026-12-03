@@ -184,7 +184,9 @@
   }
  }
  function isMobileStaff(user,app){
+  const dashboard=document.getElementById("page-staf-dashboard");
   return !!(user&&user.role==="STAF"&&app&&!app.classList.contains("hidden")&&
+   dashboard&&dashboard.classList.contains("active")&&
    window.matchMedia&&window.matchMedia("(max-width: 800px)").matches);
  }
  function setToggleHandler(button){
