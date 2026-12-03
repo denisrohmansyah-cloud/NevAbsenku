@@ -41,6 +41,7 @@ jobs:
           node --check notifications.js
           node --check staff-evaluation.js
           node --check staff-mobile.js
+          node --check complaints.js
           node --check priority-suite.js
           node --check < apps-script/Code.gs
 

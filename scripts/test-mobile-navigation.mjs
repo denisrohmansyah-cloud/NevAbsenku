@@ -99,14 +99,22 @@ assert.match(desktopCss,/overflow-x:auto/,"Wide tables must remain scrollable wi
 
 
 const staffMobile=readFileSync(new URL("../staff-mobile.js",import.meta.url),"utf8");
+const complaints=readFileSync(new URL("../complaints.js",import.meta.url),"utf8");
 assert.match(html,/id="page-staf-profile"/,"STAF profile page must exist");
 assert.match(nav,/page:"staf-profile",label:"Profil"/,"STAF footer must open Profile");
-assert.match(html,/onclick="staffOpenMore\(\)"/,"STAF App Features must contain the More shortcut");
+assert.match(html,/onclick="showPage\('staf-complaints'\)"/,"STAF App Features must open the complaint form");
+assert.match(html,/<section id="page-staf-complaints" class="page">/,"STAF complaint page must exist");
+assert.match(html,/<section id="page-hrd-complaints" class="page">/,"HRD complaint inbox page must exist");
 assert.doesNotMatch(html,/menuItem\("staff-evaluation","fa-star","Penilaian Saya"\)/,"STAF sidebar must not expose Penilaian Saya");
 assert.doesNotMatch(html,/"STAF":\[[^\]]*staff-evaluation/,"STAF must not be authorized to open Penilaian Saya");
-assert.match(staffMobile,/label:"Kalender"/,"More menu must include Kalender");
-assert.match(staffMobile,/label:"Riwayat Absensi"/,"More menu must include attendance history");
-assert.match(staffMobile,/label:"Pengaturan"/,"More menu must include Settings");
+assert.match(complaints,/window\.loadStaffComplaints/,"STAF complaint history must load");
+assert.match(complaints,/window\.submitStaffComplaint/,"STAF must be able to submit a complaint");
+assert.match(complaints,/window\.loadHrdComplaints/,"HRD complaint inbox must load");
+assert.match(complaints,/cloudPost\("reviewComplaint"/,"HRD must be able to save complaint reviews");
+assert.match(backend,/actor\.role!=="STAF" && actor\.role!=="HRD"/,"Complaint retrieval must reject roles outside STAF and HRD");
+assert.match(backend,/if\(actor\.role!=="STAF"\) throw new Error\("Hanya STAF yang dapat mengirim pengaduan\."/,"Only STAF can submit complaints");
+assert.match(backend,/if\(actor\.role!=="HRD"\) throw new Error\("Hanya HRD yang dapat meninjau dan menanggapi pengaduan\."/,"Only HRD can review complaints");
+assert.match(backend,/String\(existing\.staffId\)!==String\(actor\.id\)/,"Idempotent complaint retry must be scoped to the submitting staff member");
 assert.match(staffMobile,/cloudPost\("saveProfilePhoto"/,"Profile photo upload must use the backend");
 assert.match(staffMobile,/cloudPost\("changeOwnPassword"/,"Password change must use the backend");
 assert.match(backend,/case "saveProfilePhoto"/,"Backend must expose profile photo upload");
@@ -123,7 +131,7 @@ assert.match(staffProfileMarkup,/id="staffProfileLogout"[^>]*onclick="[^"]*logou
 assert.match(staffProfileMarkup,/id="staffProfileLogout"[\s\S]*?Keluar/,"Staff Profile logout button must be labeled Keluar");
 
 
-const staffMobileCss=fs.readFileSync(path.join(root,"staff-mobile.css"),"utf8");
+const staffMobileCss=readFileSync(new URL("../staff-mobile.css",import.meta.url),"utf8");
 assert.match(staffMobileCss,/\.staff-profile-edit-panel[^{]*\{[^}]*margin:0 0 20px/,"Profile edit panel must have separation from account information");
 assert.match(staffMobileCss,/\.staff-profile-photo-actions[^{]*\{[^}]*flex-direction:column/,"Profile photo controls must stack without colliding on mobile");
 assert.match(staffMobileCss,/\.staff-profile-info[^{]*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/,"Profile info grid must use constrained mobile columns");
