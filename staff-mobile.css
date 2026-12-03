@@ -5,8 +5,10 @@
  #app[data-role="STAF"] .staff-mobile-home{display:block;margin:0 0 14px;background:#f5f6fa;border-radius:18px;overflow:hidden;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
  #app[data-role="STAF"] .staff-desktop-dashboard{display:none}
  #app[data-role="STAF"] .staff-mobile-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:190px;padding:24px 18px 58px;color:#fff;background:linear-gradient(120deg,#e50914 0%,#e50914 75%,#b80710 100%)}
- #app[data-role="STAF"] .staff-mobile-hero::after{content:"";position:absolute;z-index:0;pointer-events:none;inset:0 14% 0 auto;width:min(58%,230px);background:url("./nev-logo-transparent-v2.png?v=2") center/contain no-repeat;opacity:.13;filter:brightness(0) invert(1)}
- #app[data-role="STAF"] .staff-mobile-hero>*{position:relative;z-index:1}
+ #app[data-role="STAF"] .staff-mobile-hero>.staff-mobile-watermark{position:absolute;z-index:0;top:50%;left:50%;transform:translate(-50%,-50%);width:min(78%,280px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none;text-align:center}
+ #app[data-role="STAF"] .staff-mobile-watermark img{display:block;width:min(72%,190px);height:auto;max-height:128px;object-fit:contain;filter:brightness(0) invert(1);opacity:.18}
+ #app[data-role="STAF"] .staff-mobile-watermark span{display:block;margin-top:-2px;color:#fff;font-size:clamp(9px,2.7vw,12px);font-weight:850;letter-spacing:.24em;line-height:1.25;opacity:.32;text-shadow:0 1px 8px rgba(130,0,12,.12)}
+ #app[data-role="STAF"] .staff-mobile-hero>.staff-mobile-identity,#app[data-role="STAF"] .staff-mobile-hero>.staff-mobile-notify{position:relative;z-index:1}
  #app[data-role="STAF"] .staff-mobile-identity{display:flex;align-items:center;gap:12px;min-width:0}
  #app[data-role="STAF"] .staff-mobile-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:#fff1f2;color:#b80710;font-size:25px;font-weight:850}
  #app[data-role="STAF"] .staff-mobile-greeting{display:flex;flex-direction:column;gap:5px;min-width:0}
