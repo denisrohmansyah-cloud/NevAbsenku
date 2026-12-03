@@ -886,6 +886,11 @@ window.login = async function(event){
 function updateCloudBadge(){
     let el=document.getElementById("cloudBadge");
     if(typeof currentUser==="undefined" || !currentUser){if(el)el.remove();return;}
+    // STAF mobile: hide the visual badge only; background sync and retry continue normally.
+    if(currentUser.role==="STAF" && window.matchMedia && window.matchMedia("(max-width: 800px)").matches){
+        if(el)el.remove();
+        return;
+    }
     if(!el){
         el=document.createElement("button"); el.id="cloudBadge"; el.type="button";
         el.style.cssText="position:fixed;right:12px;bottom:12px;left:auto;z-index:9999;border:0;border-radius:999px;padding:8px 14px;font:600 12px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);max-width:calc(100vw - 24px);";
