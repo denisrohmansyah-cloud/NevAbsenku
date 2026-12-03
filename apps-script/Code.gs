@@ -1756,7 +1756,7 @@ function updateComplaint_(actor,data){
   if(last<2)throw new Error("Pengaduan tidak ditemukan.");
   const ids=sh.getRange(2,1,last-1,1).getDisplayValues().map(row=>row[0]),index=ids.indexOf(id);
   if(index<0)throw new Error("Pengaduan tidak ditemukan.");
-  const now=new Date().toISOString();sh.getRange(index+2,10,1,5).setNumberFormat("@").setValues([[status,actor.id,str_(actor.name,100)||"",now,reviewNote]]);
+  const now=new Date().toISOString();sh.getRange(index+2,11,1,5).setNumberFormat("@").setValues([[status,actor.id,str_(actor.name,100)||"",now,reviewNote]]);
   auditEvent_(actor,"complaint.review","complaint",id,"Status pengaduan diperbarui menjadi "+status+".");return {ok:true,id,status,reviewedAt:now};
 }
 
