@@ -256,6 +256,55 @@ try{
     results.push({viewport:viewport.width+"x"+viewport.height,roles:roles.length,status:"passed"});
     await context.close();
   }
+
+  // Regression: restore an authenticated STAF session while cloud getAll is slow.
+  // Dashboard fields must hydrate from local defaults/cache before that request returns.
+  {
+    const restoreContext=await browser.newContext({viewport:{width:390,height:844}});
+    const restorePage=await restoreContext.newPage();
+    const restoreUser={id:"RESTORE-QA-STAF",username:"qa-restore",name:"Restored Staff QA",role:"STAF",division:"Networking"};
+    await restorePage.addInitScript(({user})=>{
+      localStorage.setItem("nev_auth_token","QA-RESTORE-SESSION");
+      localStorage.setItem("nev_current_user",JSON.stringify(user));
+    },{user:restoreUser});
+    await restorePage.route("**/*",async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin===baseUrl)return route.continue();
+      if(url.hostname==="script.google.com"){
+        const request=route.request();
+        if(request.method()==="GET"){
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,version:"restore-qa"})});
+        }
+        let payload={};try{payload=JSON.parse(request.postData()||"{}")}catch(e){}
+        if(payload.action==="getAll"){
+          await new Promise(resolve=>setTimeout(resolve,7000));
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({
+            ok:true,version:"restore-qa",users:[restoreUser],sessions:[],attendance:[],permits:[],warnings:[],
+            settings:{officeLat:null,officeLng:null,radius:100,geofenceEnabled:false}
+          })});
+        }
+        return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true})});
+      }
+      return route.abort();
+    });
+    await restorePage.goto(baseUrl+"/index.html",{waitUntil:"domcontentloaded"});
+    await restorePage.waitForFunction(()=>!document.getElementById("app")?.classList.contains("hidden"),{timeout:10000});
+    await restorePage.waitForFunction(()=>{
+      const date=document.getElementById("staffMobileDate")?.textContent||"";
+      const schedule=document.getElementById("staffTodaySchedule")?.textContent||"";
+      const name=document.getElementById("staffMobileName")?.textContent||"";
+      return date!=="Memuat tanggal…" && !!date && !schedule.includes("Memuat jadwal") &&
+        !!name && name!=="Staf";
+    },{timeout:4000});
+    assert.notEqual(await restorePage.locator("#staffMobileDate").textContent(),"Memuat tanggal…",
+      "Restored STAF session must render date before cloud getAll completes");
+    assert.doesNotMatch(await restorePage.locator("#staffTodaySchedule").textContent(),/Memuat jadwal/,
+      "Restored STAF session must replace schedule placeholder before cloud getAll completes");
+    assert.equal(await restorePage.locator("#staffMobileName").textContent(),"Restored",
+      "Restored STAF name must be rendered from the saved session");
+    await restoreContext.close();
+    results.push({viewport:"390x844-restore",roles:1,status:"passed"});
+  }
 }finally{
   if(browser) await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
