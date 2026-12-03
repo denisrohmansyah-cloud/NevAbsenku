@@ -215,26 +215,41 @@
    if(panel)panel.hidden=true;
    return;
   }
+
   createShell();
+
   const hero=document.querySelector("#page-staf-dashboard .staff-mobile-hero");
   const heroButton=hero&&hero.querySelector(".staff-mobile-notify");
   const dashboard=document.getElementById("page-staf-dashboard");
-  const staffMobile=isMobileStaff(user,app)&&!!hero&&!!heroButton;
-  const useHero=staffMobile&&!!dashboard&&dashboard.classList.contains("active");
+  const mobileStaff=isMobileStaff(user,app)&&!!hero&&!!heroButton;
+  const homeActive=!!(dashboard&&dashboard.classList.contains("active"));
 
-  if(staffMobile){
+  if(mobileStaff&&homeActive){
+   // Home: use the original bell inside the red staff hero.
    if(toggle&&toggle!==heroButton)toggle.remove();
    toggle=heroButton;
    toggle.id="nevNotifToggle";
    toggle.classList.add("nev-notif-hero-toggle");
    toggle.setAttribute("aria-label","Buka pusat notifikasi");
    setToggleHandler(toggle);
-   root.classList.toggle("is-hero",useHero);
-   root.classList.toggle("is-staff-floating",!useHero);
+   root.classList.add("is-hero");
+   root.classList.remove("is-staff-floating");
    root.appendChild(toggle);
-   if(useHero)hero.appendChild(root);
-   else document.body.appendChild(root);
+   hero.appendChild(root);
+  }else if(mobileStaff){
+   // Other STAF mobile pages hide .topbar, so keep the same hero bell floating on-screen.
+   if(toggle&&toggle!==heroButton)toggle.remove();
+   toggle=heroButton;
+   toggle.id="nevNotifToggle";
+   toggle.classList.add("nev-notif-hero-toggle");
+   toggle.setAttribute("aria-label","Buka pusat notifikasi");
+   setToggleHandler(toggle);
+   root.classList.remove("is-hero");
+   root.classList.add("is-staff-floating");
+   root.appendChild(toggle);
+   document.body.appendChild(root);
   }else{
+   // Desktop and HRD/KOOR KP: restore the dedicated generic bell in the visible topbar.
    if(toggle&&toggle===heroButton){
     toggle.classList.remove("nev-notif-hero-toggle");
     toggle.id="staffMobileNotify";
@@ -253,6 +268,7 @@
    const topbar=document.querySelector(".topbar");
    if(topbar)topbar.appendChild(root);
   }
+
   ensureBadge(toggle);
   root.hidden=false;
  }
