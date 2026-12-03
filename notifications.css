@@ -1,5 +1,6 @@
 .nev-notif-root{position:relative;z-index:300;flex:0 0 auto;margin-left:0}
 .nev-notif-root.is-hero{display:flex;align-items:center;justify-content:center;margin-left:auto}
+.nev-notif-root.is-staff-floating{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:10001;display:flex;align-items:center;justify-content:center}
 .nev-notif-toggle{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--border,#e5e7eb);background:var(--card,#fff);color:var(--text,#222);border-radius:12px;padding:10px 13px;font:600 12px inherit;cursor:pointer}
 .nev-notif-count{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#e50914;color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid #fff;line-height:1}
 .nev-notif-count[hidden],.nev-notif-panel[hidden],.nev-notif-root[hidden]{display:none!important}
@@ -43,5 +44,6 @@
 }
 @media(max-width:800px){
  #app[data-role="STAF"] .staff-mobile-hero .nev-notif-root{margin-left:auto;position:relative;z-index:5}
- #app[data-role="STAF"] .staff-mobile-hero .nev-notif-hero-toggle{width:48px;height:48px;min-height:48px;display:grid;place-items:center}
+ #app[data-role="STAF"] .staff-mobile-hero .nev-notif-hero-toggle,
+ .nev-notif-root.is-staff-floating .nev-notif-hero-toggle{width:48px;height:48px;min-height:48px;display:grid;place-items:center}
 }
