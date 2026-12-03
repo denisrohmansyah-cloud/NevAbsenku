@@ -131,7 +131,7 @@ assert.match(staffProfileMarkup,/id="staffProfileLogout"[^>]*onclick="[^"]*logou
 assert.match(staffProfileMarkup,/id="staffProfileLogout"[\s\S]*?Keluar/,"Staff Profile logout button must be labeled Keluar");
 
 
-const staffMobileCss=fs.readFileSync(path.join(root,"staff-mobile.css"),"utf8");
+const staffMobileCss=readFileSync(new URL("../staff-mobile.css",import.meta.url),"utf8");
 assert.match(staffMobileCss,/\.staff-profile-edit-panel[^{]*\{[^}]*margin:0 0 20px/,"Profile edit panel must have separation from account information");
 assert.match(staffMobileCss,/\.staff-profile-photo-actions[^{]*\{[^}]*flex-direction:column/,"Profile photo controls must stack without colliding on mobile");
 assert.match(staffMobileCss,/\.staff-profile-info[^{]*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/,"Profile info grid must use constrained mobile columns");
