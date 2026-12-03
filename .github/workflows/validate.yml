@@ -39,6 +39,7 @@ jobs:
           node --check geo-selfie.js
           node --check sp-warning.js
           node --check notifications.js
+          node --check scripts/test-notifications.mjs
           node --check staff-evaluation.js
           node --check staff-mobile.js
           node --check complaints.js
@@ -50,6 +51,9 @@ jobs:
 
       - name: Test role-aware mobile navigation
         run: node scripts/test-mobile-navigation.mjs
+
+      - name: Test notification center
+        run: node scripts/test-notifications.mjs
 
       - name: Test responsive browser layouts
         run: node scripts/test-responsive-layout.mjs

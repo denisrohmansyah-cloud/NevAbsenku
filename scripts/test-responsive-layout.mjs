@@ -75,11 +75,13 @@ try{
         try{payload=JSON.parse(request.postData()||"{}")}catch(e){}
         if(payload.action==="login"){
           const data=payload.data||{};
-          if(data.username!=="qa" || data.password!=="qa"){
+          const qaRoles={"qa-staf":"STAF","qa-hrd":"HRD","qa-koor":"KOOR KP"};
+          const role=qaRoles[data.username];
+          if(!role || data.password!=="qa"){
             return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:false,error:"Kredensial QA tidak valid."})});
           }
-          mockUser={id:"RESPONSIVE-QA-"+String(data.role||"").replace(/\s/g,"-"),username:"qa",name:"Responsive QA",role:data.role,division:"Network"};
-          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,user:mockUser,authToken:"QA-SESSION-"+data.role.replace(/\s/g,"-")})});
+          mockUser={id:"RESPONSIVE-QA-"+role.replace(/\s/g,"-"),username:data.username,name:"Responsive QA",role,division:role==="HRD"?null:"Network"};
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,user:mockUser,authToken:"QA-SESSION-"+role.replace(/\s/g,"-")})});
         }
         if(payload.action==="getAll"){
           return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({
@@ -108,10 +110,9 @@ try{
     assert.equal(await page.locator("#app").evaluate(el=>el.classList.contains("hidden")),true,viewport.width+"px invalid login must not open the app");
 
     for(const entry of roles){
-      await page.locator("#loginUsername").fill("qa");
+      const qaUsername={"STAF":"qa-staf","HRD":"qa-hrd","KOOR KP":"qa-koor"}[entry.role];
+      await page.locator("#loginUsername").fill(qaUsername);
       await page.locator("#loginPassword").fill("qa");
-      const roleIndex={"STAF":0,"HRD":1,"KOOR KP":2}[entry.role];
-      await page.locator(".role-btn").nth(roleIndex).click();
       await page.locator("#loginSubmitBtn").click();
       await page.waitForFunction(role=>document.getElementById("app")?.dataset.role===role&&!document.getElementById("app").classList.contains("hidden"),entry.role,{timeout:10000});
       await page.evaluate(()=>window.NEVNotifications?.refresh());
@@ -127,7 +128,11 @@ try{
         assert.ok(navState.rect.height>=60,viewport.width+"px "+entry.role+" bottom nav should have touch height");
         assert.ok(Math.abs(navState.rect.bottom-viewport.height)<=2,viewport.width+"px "+entry.role+" bottom nav should be anchored to bottom");
         const disabled=await mobileNav.locator(".nev-nav-item:disabled").count();
-        assert.equal(disabled,entry.role==="HRD"?1:0,viewport.width+"px "+entry.role+" disabled document slot mismatch");
+        assert.equal(disabled,0,viewport.width+"px "+entry.role+" should not expose disabled navigation slots");
+        if(entry.role==="HRD"){
+          assert.equal(await mobileNav.locator('.nev-nav-item[data-page="documents"]:not(:disabled)').count(),1,
+            viewport.width+"px HRD should have an active document-center slot");
+        }
         const activeButton=mobileNav.locator('.nev-nav-item[aria-current="page"]');
         assert.equal(await activeButton.count(),1,viewport.width+"px "+entry.role+" should indicate one active destination");
         assert.equal(await activeButton.getAttribute("data-page"),entry.home,viewport.width+"px "+entry.role+" dashboard indicator mismatch");
@@ -137,14 +142,19 @@ try{
         }));
         assert.ok(touchSizes.every(x=>x.width>=48&&x.height>=44),viewport.width+"px "+entry.role+" touch targets should be comfortable");
         const cloudBadge=page.locator("#cloudBadge");
-        await cloudBadge.waitFor({state:"visible",timeout:5000});
-        const floatingLayers=await page.evaluate(()=>{
-          const badge=document.getElementById("cloudBadge"),nav=document.getElementById("nevBottomNav");
-          const b=badge.getBoundingClientRect(),n=nav.getBoundingClientRect();
-          return {badgeBottom:b.bottom,navTop:n.top,badgeZ:Number(getComputedStyle(badge).zIndex),navZ:Number(getComputedStyle(nav).zIndex)};
-        });
-        assert.ok(floatingLayers.badgeBottom<=floatingLayers.navTop+1,viewport.width+"px "+entry.role+" cloud sync badge must not overlap bottom navigation");
-        assert.ok(floatingLayers.badgeZ<floatingLayers.navZ,viewport.width+"px "+entry.role+" cloud sync badge must not intercept nav taps");
+        if(entry.role==="STAF"){
+          assert.equal(await cloudBadge.evaluate(el=>el.hidden||getComputedStyle(el).display==="none"),true,
+            viewport.width+"px STAF mobile sync badge must be visually hidden without disabling synchronization");
+        }else{
+          await cloudBadge.waitFor({state:"visible",timeout:5000});
+          const floatingLayers=await page.evaluate(()=>{
+            const badge=document.getElementById("cloudBadge"),nav=document.getElementById("nevBottomNav");
+            const b=badge.getBoundingClientRect(),n=nav.getBoundingClientRect();
+            return {badgeBottom:b.bottom,navTop:n.top,badgeZ:Number(getComputedStyle(badge).zIndex),navZ:Number(getComputedStyle(nav).zIndex)};
+          });
+          assert.ok(floatingLayers.badgeBottom<=floatingLayers.navTop+1,viewport.width+"px "+entry.role+" cloud sync badge must not overlap bottom navigation");
+          assert.ok(floatingLayers.badgeZ<floatingLayers.navZ,viewport.width+"px "+entry.role+" cloud sync badge must not intercept nav taps");
+        }
 
         if(entry.role==="STAF"){
           if(isMobile){
@@ -233,7 +243,7 @@ try{
         assert.ok(await page.locator("#reader").count()>0,"STAF scan page should retain QR reader container");
       }
 
-      assert.equal(await page.locator('#sidebarMenu .menu-item:disabled').filter({hasText:"Pusat Dokumen"}).count(),1,entry.role+" document entry should stay visible but disabled until implementation");
+      assert.equal(await page.locator('#sidebarMenu .menu-item[data-page="documents"]:not(:disabled)').count(),1,entry.role+" should retain its active Pusat Dokumen route");
 
       // Logout must remove private navigation; the next role gets a fresh menu.
       await page.evaluate(()=>logout());
