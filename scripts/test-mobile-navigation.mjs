@@ -99,6 +99,7 @@ assert.match(desktopCss,/overflow-x:auto/,"Wide tables must remain scrollable wi
 
 
 const staffMobile=readFileSync(new URL("../staff-mobile.js",import.meta.url),"utf8");
+const complaints=readFileSync(new URL("../complaints.js",import.meta.url),"utf8");
 assert.match(html,/id="page-staf-profile"/,"STAF profile page must exist");
 assert.match(nav,/page:"staf-profile",label:"Profil"/,"STAF footer must open Profile");
 assert.match(html,/onclick="showPage\('staf-complaints'\)"/,"STAF App Features must open the complaint form");
@@ -106,9 +107,14 @@ assert.match(html,/<section id="page-staf-complaints" class="page">/,"STAF compl
 assert.match(html,/<section id="page-hrd-complaints" class="page">/,"HRD complaint inbox page must exist");
 assert.doesNotMatch(html,/menuItem\("staff-evaluation","fa-star","Penilaian Saya"\)/,"STAF sidebar must not expose Penilaian Saya");
 assert.doesNotMatch(html,/"STAF":\[[^\]]*staff-evaluation/,"STAF must not be authorized to open Penilaian Saya");
-assert.match(staffMobile,/window\.loadStaffComplaints/,"STAF complaint history must load");
-assert.match(staffMobile,/window\.submitStaffComplaint/,"STAF must be able to submit a complaint");
-assert.match(staffMobile,/window\.loadHrdComplaints/,"HRD complaint inbox must load");
+assert.match(complaints,/window\.loadStaffComplaints/,"STAF complaint history must load");
+assert.match(complaints,/window\.submitStaffComplaint/,"STAF must be able to submit a complaint");
+assert.match(complaints,/window\.loadHrdComplaints/,"HRD complaint inbox must load");
+assert.match(complaints,/cloudPost\("reviewComplaint"/,"HRD must be able to save complaint reviews");
+assert.match(backend,/actor\.role!=="STAF" && actor\.role!=="HRD"/,"Complaint retrieval must reject roles outside STAF and HRD");
+assert.match(backend,/if\(actor\.role!=="STAF"\) throw new Error\("Hanya STAF yang dapat mengirim pengaduan\."/,"Only STAF can submit complaints");
+assert.match(backend,/if\(actor\.role!=="HRD"\) throw new Error\("Hanya HRD yang dapat meninjau dan menanggapi pengaduan\."/,"Only HRD can review complaints");
+assert.match(backend,/String\(existing\.staffId\)!==String\(actor\.id\)/,"Idempotent complaint retry must be scoped to the submitting staff member");
 assert.match(staffMobile,/cloudPost\("saveProfilePhoto"/,"Profile photo upload must use the backend");
 assert.match(staffMobile,/cloudPost\("changeOwnPassword"/,"Password change must use the backend");
 assert.match(backend,/case "saveProfilePhoto"/,"Backend must expose profile photo upload");
