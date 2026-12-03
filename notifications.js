@@ -219,7 +219,10 @@
   createShell();
 
   const hero=document.querySelector("#page-staf-dashboard .staff-mobile-hero");
-  const heroButton=hero&&hero.querySelector(".staff-mobile-notify");
+  // The original hero button may already be inside the floating notification root
+  // during the brief login transition before showPage() activates the dashboard.
+  const heroButton=hero&&(hero.querySelector(".staff-mobile-notify")||
+   (root&&root.querySelector(".staff-mobile-notify")));
   const dashboard=document.getElementById("page-staf-dashboard");
   const mobileStaff=isMobileStaff(user,app)&&!!hero&&!!heroButton;
   const homeActive=!!(dashboard&&dashboard.classList.contains("active"));
