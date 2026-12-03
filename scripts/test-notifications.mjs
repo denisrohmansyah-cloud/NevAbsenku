@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const notifications=readFileSync(new URL("../notifications.js",import.meta.url),"utf8");
+const css=readFileSync(new URL("../notifications.css",import.meta.url),"utf8");
+
+assert.match(html,/id="staffMobileNotify"/,"STAF mobile header must expose a dedicated notification button");
+assert.doesNotMatch(html,/staff-mobile-notify"[^>]*onclick="showPage\('my-warning'\)"/,"Notification button must not navigate directly to warnings");
+assert.match(html,/notifications\.css\?v=2/,"Notification styles must use the refreshed cache version");
+assert.match(html,/notifications\.js\?v=3/,"Notification module must use the refreshed cache version");
+assert.match(html,/window\.NEVNotifications\?\.add\(/,"Successful attendance must create an in-app notification");
+assert.match(notifications,/Acara \/ kegiatan mendatang/,"Upcoming event notifications must be included");
+assert.match(notifications,/Surat peringatan baru/,"Warning notifications must be included");
+assert.match(notifications,/Status pengajuan /,"Permit status notifications must be included");
+assert.match(notifications,/function addNotification/,"Local event notifications must be persistable");
+assert.match(notifications,/attendance:"\+\(savedAttendance\.id/,"Attendance notification ids must be stable per attendance record");
+assert.match(notifications,/staff-mobile-notify/,"STAF mobile bell must be reused as the notification trigger");
+assert.match(css,/\.nev-notif-panel\{position:fixed/,"Notification panel must not be clipped by the dashboard header");
+assert.match(css,/\.nev-notif-icon\.attendance/,"Attendance notifications must have a distinct visual treatment");
+
+console.log("Unified notification center checks passed.");
