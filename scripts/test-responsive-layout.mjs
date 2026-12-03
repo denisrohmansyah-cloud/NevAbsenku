@@ -128,7 +128,11 @@ try{
         assert.ok(navState.rect.height>=60,viewport.width+"px "+entry.role+" bottom nav should have touch height");
         assert.ok(Math.abs(navState.rect.bottom-viewport.height)<=2,viewport.width+"px "+entry.role+" bottom nav should be anchored to bottom");
         const disabled=await mobileNav.locator(".nev-nav-item:disabled").count();
-        assert.equal(disabled,entry.role==="HRD"?1:0,viewport.width+"px "+entry.role+" disabled document slot mismatch");
+        assert.equal(disabled,0,viewport.width+"px "+entry.role+" should not expose disabled navigation slots");
+        if(entry.role==="HRD"){
+          assert.equal(await mobileNav.locator('.nev-nav-item[data-page="documents"]:not(:disabled)').count(),1,
+            viewport.width+"px HRD should have an active document-center slot");
+        }
         const activeButton=mobileNav.locator('.nev-nav-item[aria-current="page"]');
         assert.equal(await activeButton.count(),1,viewport.width+"px "+entry.role+" should indicate one active destination");
         assert.equal(await activeButton.getAttribute("data-page"),entry.home,viewport.width+"px "+entry.role+" dashboard indicator mismatch");
