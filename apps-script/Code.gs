@@ -65,7 +65,7 @@ const HEADERS = {
              "issuedAt", "readAt"],
   Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"],
   ProfilePhotos: ["userId","photo","updatedAt"],
-  Complaints: ["id","submittedAt","staffId","staffName","staffUsername","division","category","subject","message","status","response","reviewedBy","reviewedByName","reviewedAt","updatedAt"]
+  Complaints: ["id","requestId","submittedAt","staffId","staffName","staffUsername","division","category","subject","message","status","response","reviewedBy","reviewedByName","reviewedAt","updatedAt"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
@@ -1720,6 +1720,15 @@ function getComplaints_(actor){
 
 function submitComplaint_(actor,data){
   if(actor.role!=="STAF") throw new Error("Hanya STAF yang dapat mengirim pengaduan.");
+  const requestId=String(data.requestId||"").trim();
+  if(!/^REQ-[A-Za-z0-9-]{12,80}$/.test(requestId)) throw new Error("ID permintaan pengaduan tidak valid.");
+  const headers=HEADERS.Complaints;
+  const sheet=getSheet_(SHEET_COMPLAINTS);
+  const existing=sheetToObjects_(SHEET_COMPLAINTS).find(x=>String(x.requestId)===requestId);
+  if(existing){
+    if(String(existing.staffId)!==String(actor.id)) throw new Error("ID permintaan sudah digunakan.");
+    return {ok:true,record:existing,duplicate:true};
+  }
   const category=str_(data.category,40);
   const subject=str_(data.subject,120);
   const message=multiline_(data.message,3000);
@@ -1729,6 +1738,7 @@ function submitComplaint_(actor,data){
   const now=new Date().toISOString();
   const record={
     id:"CMP-"+Utilities.getUuid(),
+    requestId,
     submittedAt:now,
     staffId:String(actor.id),
     staffName:str_(actor.name,100)||"",
@@ -1744,8 +1754,6 @@ function submitComplaint_(actor,data){
     reviewedAt:"",
     updatedAt:now
   };
-  const headers=HEADERS.Complaints;
-  const sheet=getSheet_(SHEET_COMPLAINTS);
   const row=sheet.getLastRow()+1;
   ensureRows_(sheet,row);
   sheet.getRange(row,1,1,headers.length).setNumberFormat("@").setValues([headers.map(h=>toCell_(record[h]))]);
@@ -1762,10 +1770,13 @@ function reviewComplaint_(actor,data){
   if(!COMPLAINT_STATUSES_.includes(status)) throw new Error("Status pengaduan tidak valid.");
   if(status==="Ditolak" && response.length<5) throw new Error("Berikan alasan singkat ketika menolak pengaduan.");
   const sheet=getSheet_(SHEET_COMPLAINTS);
-  const records=sheetToObjects_(SHEET_COMPLAINTS);
-  const index=records.findIndex(x=>String(x.id)===id);
-  if(index<0) throw new Error("Pengaduan tidak ditemukan.");
-  const row=index+2, headers=HEADERS.Complaints;
+  const headers=HEADERS.Complaints;
+  const lastRow=sheet.getLastRow();
+  const idColumn=headers.indexOf("id")+1;
+  const ids=lastRow>=2?sheet.getRange(2,idColumn,lastRow-1,1).getDisplayValues().flat():[];
+  const offset=ids.findIndex(value=>String(value)===id);
+  if(offset<0) throw new Error("Pengaduan tidak ditemukan.");
+  const row=offset+2;
   const updates={
     status,
     response,
@@ -1778,7 +1789,7 @@ function reviewComplaint_(actor,data){
     sheet.getRange(row,headers.indexOf(key)+1).setNumberFormat("@").setValue(toCell_(updates[key]));
   });
   auditEvent_(actor,"complaint.review","complaint",id,"Status pengaduan diperbarui menjadi "+status+".");
-  return {ok:true,complaint:Object.assign({},records[index],updates)};
+  return {ok:true,complaint:Object.assign({id:id},updates)};
 }
 
 function doPost(e){
