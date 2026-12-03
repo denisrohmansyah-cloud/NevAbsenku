@@ -175,7 +175,6 @@
    '<button type="button" id="nevNotifReadAll">Tandai dibaca</button></div>'+
    '<div id="nevNotifList" class="nev-notif-list" aria-live="polite"></div>';
   document.body.appendChild(panel);
-  genericToggle.addEventListener("click",togglePanel);
   panel.querySelector("#nevNotifReadAll").addEventListener("click",markAllRead);
   panel.querySelector("#nevNotifList").addEventListener("click",openNotification);
   if(!outsideBound){
