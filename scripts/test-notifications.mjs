@@ -16,8 +16,8 @@ assert.match(notifications,/Status pengajuan /,"Permit status notifications must
 assert.match(notifications,/function addNotification/,"Local event notifications must be persistable");
 assert.match(html,/id:"attendance:"\+\(savedAttendance\.id\|\|record\.id\)/,"Attendance notification ids must be stable per attendance record");
 assert.match(notifications,/staff-mobile-notify/,"STAF mobile bell must be reused as the notification trigger");
-assert.match(notifications,/dashboard\\.classList\\.contains\\("active"\\)/,"The bell must move to the topbar when STAF navigates away from Home");
-assert.match(html,/window\\.NEVNotifications && typeof window\\.NEVNotifications\\.refresh==="function"/,"Page navigation must immediately refresh the notification button placement");
+assert.match(notifications,/dashboard\.classList\.contains\("active"\)/,"The bell must move to the topbar when STAF navigates away from Home");
+assert.match(html,/window\.NEVNotifications && typeof window\.NEVNotifications\.refresh==="function"/,"Page navigation must immediately refresh the notification button placement");
 assert.match(css,/\.nev-notif-panel\{position:fixed/,"Notification panel must not be clipped by the dashboard header");
 assert.match(css,/\.nev-notif-icon\.attendance/,"Attendance notifications must have a distinct visual treatment");
 
