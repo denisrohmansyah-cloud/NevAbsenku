@@ -47,7 +47,12 @@
   event.preventDefault();
   if(!currentUser||currentUser.role!=="STAF"){toast("Akses pengaduan hanya tersedia untuk akun STAF.","error");return;}
   const form=$("staffComplaintForm"),button=$("staffComplaintSubmit");
+  const createRequestId=()=>{
+   const uuid=window.crypto?.randomUUID?window.crypto.randomUUID():(Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2));
+   return "REQ-"+uuid;
+  };
   const data={
+   requestId:createRequestId(),
    category:$("staffComplaintCategory").value,
    subject:$("staffComplaintSubject").value.trim(),
    message:$("staffComplaintMessage").value.trim()
