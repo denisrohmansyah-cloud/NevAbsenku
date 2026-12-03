@@ -51,8 +51,10 @@
    const uuid=window.crypto?.randomUUID?window.crypto.randomUUID():(Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2));
    return "REQ-"+uuid;
   };
+  // Reuse the same request id after an uncertain network result to prevent duplicate tickets.
+  if(!form.dataset.pendingRequestId)form.dataset.pendingRequestId=createRequestId();
   const data={
-   requestId:createRequestId(),
+   requestId:form.dataset.pendingRequestId,
    category:$("staffComplaintCategory").value,
    subject:$("staffComplaintSubject").value.trim(),
    message:$("staffComplaintMessage").value.trim()
@@ -63,6 +65,7 @@
    const result=await cloudPost("submitComplaint",data,1);
    if(!result||!result.ok)throw new Error(result?.error||"Pengaduan gagal dikirim.");
    form.reset();
+   delete form.dataset.pendingRequestId;
    toast("Pengaduan berhasil dikirim kepada HRD.","success");
    await window.loadStaffComplaints();
   }catch(error){toast("Gagal mengirim pengaduan: "+friendlyCloudError(error),"error");}
