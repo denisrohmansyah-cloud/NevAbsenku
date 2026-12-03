@@ -75,11 +75,13 @@ try{
         try{payload=JSON.parse(request.postData()||"{}")}catch(e){}
         if(payload.action==="login"){
           const data=payload.data||{};
-          if(data.username!=="qa" || data.password!=="qa"){
+          const qaRoles={"qa-staf":"STAF","qa-hrd":"HRD","qa-koor":"KOOR KP"};
+          const role=qaRoles[data.username];
+          if(!role || data.password!=="qa"){
             return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:false,error:"Kredensial QA tidak valid."})});
           }
-          mockUser={id:"RESPONSIVE-QA-"+String(data.role||"").replace(/\s/g,"-"),username:"qa",name:"Responsive QA",role:data.role,division:"Network"};
-          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,user:mockUser,authToken:"QA-SESSION-"+data.role.replace(/\s/g,"-")})});
+          mockUser={id:"RESPONSIVE-QA-"+role.replace(/\s/g,"-"),username:data.username,name:"Responsive QA",role,division:role==="HRD"?null:"Network"};
+          return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({ok:true,user:mockUser,authToken:"QA-SESSION-"+role.replace(/\s/g,"-")})});
         }
         if(payload.action==="getAll"){
           return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({
@@ -108,10 +110,9 @@ try{
     assert.equal(await page.locator("#app").evaluate(el=>el.classList.contains("hidden")),true,viewport.width+"px invalid login must not open the app");
 
     for(const entry of roles){
-      await page.locator("#loginUsername").fill("qa");
+      const qaUsername={"STAF":"qa-staf","HRD":"qa-hrd","KOOR KP":"qa-koor"}[entry.role];
+      await page.locator("#loginUsername").fill(qaUsername);
       await page.locator("#loginPassword").fill("qa");
-      const roleIndex={"STAF":0,"HRD":1,"KOOR KP":2}[entry.role];
-      await page.locator(".role-btn").nth(roleIndex).click();
       await page.locator("#loginSubmitBtn").click();
       await page.waitForFunction(role=>document.getElementById("app")?.dataset.role===role&&!document.getElementById("app").classList.contains("hidden"),entry.role,{timeout:10000});
       await page.evaluate(()=>window.NEVNotifications?.refresh());
