@@ -1406,7 +1406,8 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   <link rel="stylesheet" href="desktop-layout.css?v=1">
   <link rel="stylesheet" href="mobile-navigation.css?v=7">
   <link rel="stylesheet" href="prototype-ui.css?v=1">
-  <link rel="stylesheet" href="staff-mobile.css?v=8">
+  <link rel="stylesheet" href="staff-mobile.css?v=9">
+  <link rel="stylesheet" href="complaints.css?v=1">
     <link rel="stylesheet" href="documents.css?v=1">
 <style id="nev-login-refresh">
 .nev-login-screen{min-height:100vh!important;min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:34px 20px!important;overflow-x:hidden;background:radial-gradient(ellipse at 13% 22%,rgba(229,9,20,.25),transparent 38%),radial-gradient(ellipse at 88% 82%,rgba(120,12,38,.17),transparent 34%),linear-gradient(135deg,#151014 0%,#09090d 54%,#111116 100%)!important}
@@ -1772,7 +1773,7 @@ APP
         <button type="button" class="staff-mobile-feature" onclick="showPage('staf-permit')"><span class="feature-icon feature-red"><i class="fa-solid fa-briefcase-medical"></i></span><b>Izin / Sakit</b></button>
         <button type="button" class="staff-mobile-feature" onclick="showPage('my-warning')"><span class="feature-icon feature-orange"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Surat Peringatan</b></button>
         <button type="button" class="staff-mobile-feature staff-mobile-feature-pending" disabled aria-disabled="true" title="Aspirasi akan diimplementasikan pada tahap berikutnya"><span class="feature-icon feature-blue"><i class="fa-regular fa-comment-dots"></i></span><b>Aspirasi</b><small>Tahap berikutnya</small></button>
-        <button type="button" class="staff-mobile-feature" onclick="staffOpenMore()"><span class="feature-icon feature-slate"><i class="fa-solid fa-grip"></i></span><b>Lainnya</b><small>Menu tambahan</small></button>
+        <button type="button" class="staff-mobile-feature" onclick="showPage('staf-complaints')"><span class="feature-icon feature-slate"><i class="fa-solid fa-message"></i></span><b>Pengaduan</b><small>Kirim keluhan ke HRD</small></button>
         
       </div>
     </section>
@@ -3510,6 +3511,14 @@ APP
             SURAT PERINGATAN (SP) — HRD menerbitkan, STAF/KOOR KP menerima
             ================================================= -->
 
+
+            <section id="page-hrd-complaints" class="page">
+                <div class="section-card complaint-panel">
+                    <div class="section-header"><div><h3><i class="fa-solid fa-inbox"></i> Pengaduan dari STAF</h3><p>Periksa pengaduan yang masuk dan perbarui status tindak lanjutnya.</p></div><button type="button" class="btn btn-secondary" onclick="renderHrdComplaints()"><i class="fa-solid fa-rotate"></i> Perbarui</button></div>
+                    <div id="hrdComplaintList" class="complaint-list"><div class="complaint-empty">Memuat pengaduan…</div></div>
+                </div>
+            </section>
+
             <section id="page-hrd-warning" class="page">
                 <div class="section-card">
                     <div class="section-header">
@@ -3840,6 +3849,23 @@ APP
                             <div class="document-modal-actions"><button type="button" class="btn btn-secondary" onclick="closeDocumentModal()">Batal</button><button id="documentSubmit" class="btn btn-primary" type="submit">Simpan</button></div>
                         </form>
                     </div>
+                </div>
+            </section>
+
+
+            <section id="page-staf-complaints" class="page">
+                <div class="section-card complaint-panel">
+                    <div class="section-header"><div><h3><i class="fa-solid fa-message"></i> Formulir Pengaduan</h3><p>Sampaikan keluhan atau kendala yang perlu ditindaklanjuti oleh HRD.</p></div></div>
+                    <form id="staffComplaintForm" class="complaint-form" onsubmit="submitStaffComplaint(event)">
+                        <div class="form-group"><label for="staffComplaintCategory">Kategori pengaduan *</label><select id="staffComplaintCategory" class="form-control" required><option value="">Pilih kategori</option><option value="Perilaku">Perilaku</option><option value="Organisasi">Organisasi</option><option value="Fasilitas">Fasilitas</option><option value="Komunikasi">Komunikasi</option><option value="Lainnya">Lainnya</option></select></div>
+                        <div class="form-group"><label for="staffComplaintSubject">Judul pengaduan *</label><input id="staffComplaintSubject" class="form-control" type="text" maxlength="120" minlength="5" placeholder="Ringkas inti pengaduan" required></div>
+                        <div class="form-group"><label for="staffComplaintDescription">Ceritakan pengaduan Anda *</label><textarea id="staffComplaintDescription" class="form-control" rows="6" maxlength="3000" minlength="20" placeholder="Jelaskan kejadian, kendala, waktu, dan hal yang perlu ditindaklanjuti..." required></textarea><small class="complaint-help">Minimal 20 karakter, maksimal 3.000 karakter. Identitas pengadu diambil dari akun yang sedang login.</small></div>
+                        <div class="complaint-form-actions"><button id="staffComplaintSubmit" type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Kirim Pengaduan</button></div>
+                    </form>
+                </div>
+                <div class="section-card complaint-panel">
+                    <div class="section-header"><div><h3>Riwayat Pengaduan Saya</h3><p>Pantau status dan tanggapan HRD.</p></div><button type="button" class="btn btn-secondary" onclick="renderStaffComplaints()"><i class="fa-solid fa-rotate"></i> Perbarui</button></div>
+                    <div id="staffComplaintList" class="complaint-list"><div class="complaint-empty">Memuat riwayat pengaduan…</div></div>
                 </div>
             </section>
 
@@ -4727,6 +4753,7 @@ function buildSidebar(){
         html+=menuItem("staf-permit","fa-file-medical","Izin / Sakit");
         html+=menuTitle("INFORMASI SAYA");
         html+=menuItem("my-warning","fa-envelope-open-text","Surat Peringatan");
+        html+=menuItem("staf-complaints","fa-message","Pengaduan");
         html+=menuTitle("DOKUMEN");
         html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuTitle("AKUN");
@@ -4739,6 +4766,7 @@ function buildSidebar(){
         html+=menuItem("hrd-dashboard","fa-chart-line","Dashboard");
         html+=menuItem("staff-recap","fa-user-check","Anggota");
         html+=menuItem("hrd-permit","fa-clipboard-check","Persetujuan");
+        html+=menuItem("hrd-complaints","fa-inbox","Pengaduan Staf");
         html+=menuItem("documents","fa-folder-open","Pusat Dokumen");
         html+=menuItem("hrd-qr","fa-qrcode","Buat QR Absensi");
         html+=menuTitle("PENGELOLAAN");
@@ -4799,8 +4827,8 @@ function showPage(page){
     if(!currentUser) return;
 
     const allowed = {
-        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "documents", "staf-profile", "settings"],
-        "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-warning", "hrd-location", "users", "staff-evaluation", "documents", "settings"],
+        "STAF":["staf-dashboard", "staf-scan", "staf-calendar", "staf-history", "staf-permit", "my-warning", "staf-complaints", "documents", "staf-profile", "settings"],
+        "HRD":["hrd-dashboard", "hrd-qr", "staff-recap", "hrd-permit", "hrd-complaints", "hrd-warning", "hrd-location", "users", "staff-evaluation", "documents", "settings"],
         "KOOR KP":["koor-dashboard", "koor-qr", "koor-attendance", "staff-recap", "staff-evaluation", "koor-permit", "users", "my-warning", "documents", "settings"]
     };
 
@@ -4828,10 +4856,12 @@ function showPage(page){
         "staf-calendar":"Kalender",
         "staf-history":"Riwayat Absensi",
         "staf-permit":"Izin/Sakit",
+        "staf-complaints":"Pengaduan",
         "hrd-dashboard":"Dashboard HRD",
         "hrd-qr":"Buat QR Absensi",
         "staff-recap":"Rekap per Staf",
         "hrd-permit":"Persetujuan Izin/Sakit",
+        "hrd-complaints":"Pengaduan Staf",
         "hrd-warning":"Surat Peringatan (SP)",
         "my-warning":"Surat Peringatan",
         "hrd-location":"Lokasi & Radius Kantor",
@@ -4860,6 +4890,8 @@ function showPage(page){
     if(page==="hrd-qr"){ renderQRSessionList("hrd"); populateSessionAttendancePicker(); }
     if(page==="staff-recap") initStaffRecapPage();
     if(page==="hrd-permit") renderPermitApproval("hrd");
+    if(page==="staf-complaints" && typeof renderStaffComplaints==="function") renderStaffComplaints();
+    if(page==="hrd-complaints" && typeof renderHrdComplaints==="function") renderHrdComplaints();
     if(page==="hrd-warning" && typeof renderHrdWarnings==="function") renderHrdWarnings();
     if(page==="staff-evaluation" && typeof renderStaffEvaluations==="function") renderStaffEvaluations();
     if(page==="my-warning" && typeof renderMyWarnings==="function") renderMyWarnings();
@@ -8287,6 +8319,7 @@ function consumePendingAttendance(){
 <script src="priority-suite.js?v=1"></script>
 <script src="documents.js?v=1"></script>
 <script src="staff-mobile.js?v=7"></script>
+<script src="complaints.js?v=1"></script>
 
 </body>
 </html>
