@@ -184,9 +184,7 @@
   }
  }
  function isMobileStaff(user,app){
-  const dashboard=document.getElementById("page-staf-dashboard");
   return !!(user&&user.role==="STAF"&&app&&!app.classList.contains("hidden")&&
-   dashboard&&dashboard.classList.contains("active")&&
    window.matchMedia&&window.matchMedia("(max-width: 800px)").matches);
  }
  function setToggleHandler(button){
@@ -220,20 +218,24 @@
   createShell();
   const hero=document.querySelector("#page-staf-dashboard .staff-mobile-hero");
   const heroButton=hero&&hero.querySelector(".staff-mobile-notify");
-  const useHero=isMobileStaff(user,app)&&!!hero&&!!heroButton;
-  if(useHero){
+  const dashboard=document.getElementById("page-staf-dashboard");
+  const staffMobile=isMobileStaff(user,app)&&!!hero&&!!heroButton;
+  const useHero=staffMobile&&!!dashboard&&dashboard.classList.contains("active");
+
+  if(staffMobile){
    if(toggle&&toggle!==heroButton)toggle.remove();
    toggle=heroButton;
    toggle.id="nevNotifToggle";
-   toggle.removeAttribute("onclick");
    toggle.classList.add("nev-notif-hero-toggle");
    toggle.setAttribute("aria-label","Buka pusat notifikasi");
    setToggleHandler(toggle);
-   root.classList.add("is-hero");
+   root.classList.toggle("is-hero",useHero);
+   root.classList.toggle("is-staff-floating",!useHero);
    root.appendChild(toggle);
-   hero.appendChild(root);
+   if(useHero)hero.appendChild(root);
+   else document.body.appendChild(root);
   }else{
-   if(toggle&&toggle!==genericToggle&&toggle.classList.contains("nev-notif-hero-toggle")){
+   if(toggle&&toggle===heroButton){
     toggle.classList.remove("nev-notif-hero-toggle");
     toggle.id="staffMobileNotify";
     toggle.onclick=null;
@@ -241,11 +243,12 @@
     if(hero)hero.appendChild(toggle);
    }
    toggle=genericToggle;
+   toggle.id="nevNotifToggle";
    toggle.classList.add("nev-notif-toggle");
    toggle.classList.remove("nev-notif-hero-toggle");
    setToggleHandler(toggle);
    ensureBadge(toggle);
-   root.classList.remove("is-hero");
+   root.classList.remove("is-hero","is-staff-floating");
    root.appendChild(toggle);
    const topbar=document.querySelector(".topbar");
    if(topbar)topbar.appendChild(root);
