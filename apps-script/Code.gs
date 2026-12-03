@@ -44,6 +44,7 @@ const SHEET_AUDIT_LOG = "AuditLog";
 const SHEET_EVALUATIONS = "StaffEvaluations";
 const SHEET_CORRECTIONS = "AttendanceCorrections";
 const SHEET_PROFILE_PHOTOS = "ProfilePhotos";
+const SHEET_COMPLAINTS = "Complaints";
 
 const HEADERS = {
   Users: ["id", "name", "username", "password", "role", "division"],
@@ -63,7 +64,8 @@ const HEADERS = {
              "targetDivision", "reason", "action", "validUntil", "issuedBy", "issuedByName",
              "issuedAt", "readAt"],
   Documents: ["documentId","title","description","category","fileId","fileName","mimeType","fileSize","status","uploadedBy","uploadedAt","updatedAt","archivedAt","version"],
-  ProfilePhotos: ["userId","photo","updatedAt"]
+  ProfilePhotos: ["userId","photo","updatedAt"],
+  Complaints: ["id","submittedAt","staffId","staffName","staffUsername","division","category","subject","message","status","response","reviewedBy","reviewedByName","reviewedAt","updatedAt"]
 };
 
 const NUMERIC_COLS = ["lat", "lng", "geoLat", "geoLng", "geoRadius", "expireMinutes", "officeLat", "officeLng", "radius"];
@@ -1700,6 +1702,85 @@ function restoreDocument_(actor,data){
   });
 }
 
+
+/* =========================================================
+   PENGADUAN STAF — akses privat STAF pemilik dan HRD.
+   Sheet Complaints dibuat otomatis tanpa mengubah sheet operasional lain.
+========================================================= */
+const COMPLAINT_CATEGORIES_ = ["Operasional","Fasilitas","Administrasi","Komunikasi","Perilaku","Lainnya"];
+const COMPLAINT_STATUSES_ = ["Menunggu","Diproses","Selesai","Ditolak"];
+
+function getComplaints_(actor){
+  if(actor.role!=="STAF" && actor.role!=="HRD") throw new Error("Akses pengaduan hanya tersedia untuk STAF dan HRD.");
+  const records=sheetToObjects_(SHEET_COMPLAINTS);
+  const visible=actor.role==="HRD" ? records : records.filter(x=>String(x.staffId)===String(actor.id));
+  visible.sort((a,b)=>String(b.submittedAt||"").localeCompare(String(a.submittedAt||"")));
+  return {ok:true,records:visible};
+}
+
+function submitComplaint_(actor,data){
+  if(actor.role!=="STAF") throw new Error("Hanya STAF yang dapat mengirim pengaduan.");
+  const category=str_(data.category,40);
+  const subject=str_(data.subject,120);
+  const message=multiline_(data.message,3000);
+  if(!COMPLAINT_CATEGORIES_.includes(category)) throw new Error("Kategori pengaduan tidak valid.");
+  if(!subject) throw new Error("Judul pengaduan wajib diisi.");
+  if(!message || message.length<10) throw new Error("Detail pengaduan minimal 10 karakter.");
+  const now=new Date().toISOString();
+  const record={
+    id:"CMP-"+Utilities.getUuid(),
+    submittedAt:now,
+    staffId:String(actor.id),
+    staffName:str_(actor.name,100)||"",
+    staffUsername:str_(actor.username,32)||"",
+    division:str_(actor.division,40)||"",
+    category,
+    subject,
+    message,
+    status:"Menunggu",
+    response:"",
+    reviewedBy:"",
+    reviewedByName:"",
+    reviewedAt:"",
+    updatedAt:now
+  };
+  const headers=HEADERS.Complaints;
+  const sheet=getSheet_(SHEET_COMPLAINTS);
+  const row=sheet.getLastRow()+1;
+  ensureRows_(sheet,row);
+  sheet.getRange(row,1,1,headers.length).setNumberFormat("@").setValues([headers.map(h=>toCell_(record[h]))]);
+  auditEvent_(actor,"complaint.submit","complaint",record.id,"Pengaduan staf baru dikirim.");
+  return {ok:true,record:record};
+}
+
+function reviewComplaint_(actor,data){
+  if(actor.role!=="HRD") throw new Error("Hanya HRD yang dapat meninjau dan menanggapi pengaduan.");
+  const id=String(data.complaintId||"").trim();
+  const status=String(data.status||"").trim();
+  const response=multiline_(data.response,2000)||"";
+  if(!/^CMP-[A-Za-z0-9-]{20,80}$/.test(id)) throw new Error("ID pengaduan tidak valid.");
+  if(!COMPLAINT_STATUSES_.includes(status)) throw new Error("Status pengaduan tidak valid.");
+  if(status==="Ditolak" && response.length<5) throw new Error("Berikan alasan singkat ketika menolak pengaduan.");
+  const sheet=getSheet_(SHEET_COMPLAINTS);
+  const records=sheetToObjects_(SHEET_COMPLAINTS);
+  const index=records.findIndex(x=>String(x.id)===id);
+  if(index<0) throw new Error("Pengaduan tidak ditemukan.");
+  const row=index+2, headers=HEADERS.Complaints;
+  const updates={
+    status,
+    response,
+    reviewedBy:String(actor.id),
+    reviewedByName:str_(actor.name,100)||"",
+    reviewedAt:new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  Object.keys(updates).forEach(key=>{
+    sheet.getRange(row,headers.indexOf(key)+1).setNumberFormat("@").setValue(toCell_(updates[key]));
+  });
+  auditEvent_(actor,"complaint.review","complaint",id,"Status pengaduan diperbarui menjadi "+status+".");
+  return {ok:true,complaint:Object.assign({},records[index],updates)};
+}
+
 function doPost(e){
   try{
     const raw=(e.postData && e.postData.contents) || "{}";
@@ -1754,6 +1835,13 @@ function doPost(e){
     switch(action){
       case "getAll":
         return jsonResponse_(getAllFor_(actor));
+
+      case "getComplaints":
+        return jsonResponse_(getComplaints_(actor));
+      case "submitComplaint":
+        return jsonResponse_(withLock_(()=>submitComplaint_(actor,data)));
+      case "reviewComplaint":
+        return jsonResponse_(withLock_(()=>reviewComplaint_(actor,data)));
 
       case "getDocuments":
         return jsonResponse_(getDocuments_(actor,data));
