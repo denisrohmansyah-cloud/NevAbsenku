@@ -1583,6 +1583,10 @@ button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
   .nev-login-security{margin-top:3px!important}
 }
 
+
+/* FIX: login screen uses display:flex!important for its layout.
+   Give the hidden state higher specificity so it cannot cover the app after login. */
+.nev-login-screen.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
 </head>
