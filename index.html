@@ -5627,14 +5627,6 @@ async function startScanner(){
         toast("Scanner sedang aktif atau dihentikan. Tunggu sebentar lalu coba lagi.", "error"); return;
     }
 
-    // Jika geofence kantor aktif, mulai GPS bersamaan dengan startup scanner.
-    // Jangan memunculkan prompt lokasi bila presensi tidak memakai geofence kantor.
-    if(typeof warmAttendanceLocation==="function" &&
-       typeof getAttendanceGeofenceConfig==="function" &&
-       getAttendanceGeofenceConfig(null).target){
-        warmAttendanceLocation().catch(()=>{});
-    }
-
     // Browser HANYA mengizinkan akses kamera (getUserMedia) di "secure context":
     // yaitu halaman HTTPS, atau halaman yang dibuka lewat "localhost".
     // Membuka lewat alamat IP polos seperti http://192.168.x.x akan SELALU
@@ -5650,6 +5642,14 @@ async function startScanner(){
         updateScannerStatus("Browser ini tidak mendukung akses kamera (getUserMedia tidak tersedia).", "error");
         toast("Browser tidak mendukung kamera.", "error");
         return;
+    }
+
+    // After secure-context and camera-support checks, warm GPS in parallel with
+    // scanner startup only when the office geofence is enabled.
+    if(typeof warmAttendanceLocation==="function" &&
+       typeof getAttendanceGeofenceConfig==="function" &&
+       getAttendanceGeofenceConfig(null).target){
+        warmAttendanceLocation().catch(()=>{});
     }
 
     try{
