@@ -503,13 +503,11 @@ function saveOfficeLocation(){
 SELFIE + VERIFIKASI LOKASI SAAT ABSEN (STAF)
 ========================================================= */
 
-function beginAttendanceCapture(session,token,serverCheckPromise){
+function beginAttendanceCapture(session,token){
     const attempt={
         session,token,location:null,
         locationOk:isAttendanceGeofenceRequired(session)?null:true,
         photo:null,
-        serverCheckPromise:Promise.resolve(serverCheckPromise||{ok:true}),
-        serverCheckResult:null,
         geofencePromise:null
     };
     pendingAttendance=attempt;
@@ -523,15 +521,16 @@ function beginAttendanceCapture(session,token,serverCheckPromise){
     preview.classList.add("hidden");
     video.classList.remove("hidden");
 
-    statusEl.textContent="Memeriksa QR dan lokasi...";
+    statusEl.textContent="Memeriksa lokasi...";
     statusEl.style.background="#f7f7f7";
     statusEl.style.color="#555";
     document.getElementById("selfieModal").classList.add("show");
 
-    // Pertahankan warm-up Apps Script yang sudah ada untuk mengurangi cold start.
+    // Keep the existing Apps Script warm-up, but do not block camera startup on it.
     try{if(typeof CLOUD_SCRIPT_URL==="string")fetch(cacheBust(CLOUD_SCRIPT_URL+"?action=bootstrap"),{cache:"no-store"}).catch(()=>{});}catch(e){}
 
-    // Camera startup and the preflight server check run concurrently.
+    // Camera and GPS start concurrently. Any session-specific geofence is already
+    // known from the QR payload / resolveToken response.
     navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false})
         .then(stream=>{
             if(pendingAttendance!==attempt){
@@ -577,26 +576,11 @@ function beginAttendanceCapture(session,token,serverCheckPromise){
         }
     }).catch(error=>{
         if(pendingAttendance!==attempt)return;
-        attempt.locationOk=false;
+        if(isAttendanceGeofenceRequired(session))attempt.locationOk=false;
         statusEl.textContent="Verifikasi lokasi gagal. Periksa izin GPS lalu coba lagi.";
         statusEl.style.background="#fee2e2";
         statusEl.style.color="#b91c1c";
         console.warn("Geofence check failed:",error);
-    });
-
-    attempt.serverCheckPromise.then(result=>{
-        if(pendingAttendance!==attempt)return;
-        attempt.serverCheckResult=result||{ok:true};
-        if(attempt.serverCheckResult.ok===false){
-            if(attempt.serverCheckResult.inactive){
-                const list=load(DB.sessions);
-                const index=list.findIndex(item=>item.id===session.id);
-                if(index>=0){list[index].active=false;_localSave(DB.sessions,list);}
-            }
-            const message=attempt.serverCheckResult.message||"QR tidak dapat digunakan.";
-            closeSelfieModal();
-            scanBlocked(message,attempt.serverCheckResult.statusText||message);
-        }
     });
 }
 
@@ -663,20 +647,8 @@ async function submitAttendanceWithSelfie(){
 
     let saved=false;
     try{
-        // Wait only for checks that are required. Their requests have already been
-        // running while the user opened the camera and captured the selfie.
-        if(attempt.serverCheckPromise && !attempt.serverCheckResult){
-            const check=await attempt.serverCheckPromise;
-            if(pendingAttendance!==attempt)return;
-            attempt.serverCheckResult=check||{ok:true};
-        }
-        if(attempt.serverCheckResult && attempt.serverCheckResult.ok===false){
-            const message=attempt.serverCheckResult.message||"QR tidak dapat digunakan.";
-            closeSelfieModal();
-            scanBlocked(message,attempt.serverCheckResult.statusText||message);
-            return;
-        }
-
+        // Wait only when geofence is enforced. GPS and selfie camera were already
+        // started together; without geofence, location remains best-effort.
         if(attempt.locationOk===null && attempt.geofencePromise){
             if(submitBtn)submitBtn.innerHTML="<i class=\"fa-solid fa-spinner fa-spin\"></i> Memeriksa lokasi...";
             const locationResult=await attempt.geofencePromise;
