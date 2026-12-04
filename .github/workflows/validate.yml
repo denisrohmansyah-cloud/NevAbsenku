@@ -58,6 +58,9 @@ jobs:
       - name: Test responsive browser layouts
         run: node scripts/test-responsive-layout.mjs
 
+      - name: Test QR attendance performance and safety
+        run: node scripts/test-attendance-performance.mjs
+
       - name: Test non-destructive local data migration
         run: node scripts/test-data-epoch-reset.mjs
 
