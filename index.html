@@ -4958,6 +4958,16 @@ function showPage(page){
     }
     if(page==="koor-permit") renderPermitApproval("koor");
     if(page==="documents" && typeof loadDocuments==="function") loadDocuments();
+    if(page==="staf-scan" && currentUser.role==="STAF"){
+        // Mulai memuat decoder QR dan menghangatkan GPS saat halaman scanner dibuka,
+        // sehingga keduanya berjalan sebelum QR diarahkan ke kamera.
+        if(typeof window.ensureNevQrScanner==="function"){
+            window.ensureNevQrScanner().catch(error=>console.warn("Preload scanner QR tertunda:",error));
+        }
+        if(typeof warmAttendanceLocation==="function"){
+            warmAttendanceLocation().catch(()=>{});
+        }
+    }
     if(page==="staf-profile" && typeof staffRenderProfile==="function") staffRenderProfile();
     if(page==="staf-complaints" && typeof loadStaffComplaints==="function") loadStaffComplaints();
     if(page==="hrd-complaints" && typeof loadHrdComplaints==="function") loadHrdComplaints();
@@ -5475,40 +5485,42 @@ const currentTime = `${wib.hour}:${wib.minute}`;
         return;
     }
 
-    // Cek status terbaru ke server: QR bisa saja baru dinonaktifkan dan belum sampai ke perangkat ini
-    // (sinkronisasi berkala 30 detik). Server tetap memvalidasi ulang saat absensi dikirim.
+    // Mulai pemeriksaan status QR di server, tetapi jangan menunggu di sini.
+    // Kamera selfie dan geofence dibuka bersamaan agar waktu tunggu network tertutup
+    // oleh waktu pengguna mengambil selfie. addAttendance tetap memvalidasi ulang semuanya.
+    let sessionStatusCheck=Promise.resolve({ok:true});
     if(!resolvedFresh && typeof cloudSyncEnabled!=="undefined" && cloudSyncEnabled){
-        updateScannerStatus("Memeriksa status QR...", "normal");
-        try{
-            const check = await cloudPost("checkSession", { sessionId: session.id, token }, 0);
-            if(check && check.active===false){
-                const list=load(DB.sessions);
-                const i=list.findIndex(s=>s.id===session.id);
-                if(i>=0){ list[i].active=false; _localSave(DB.sessions, list); }
-                scanBlocked(
-                    "QR ini sudah dinonaktifkan. Absensi baru bisa dilakukan setelah HRD atau Koor KP mengaktifkannya kembali.",
-                    "QR dinonaktifkan oleh HRD/Koor KP. Absensi tidak dapat dilakukan."
-                );
-                return false;
-            }
-        }catch(err){
-            if(err && err.authExpired){ scanBlocked("Sesi login habis. Silakan login ulang."); return false; }
-            const msg=String((err && err.message) || "");
-            // Server lama yang belum diperbarui tidak mengenal pemeriksaan ini: lanjutkan, validasi tetap di server saat kirim.
-            if(err && err.fatal && !/action tidak dikenali/i.test(msg)){
-                const reason = typeof shortAttendError==="function" ? shortAttendError(err) : msg;
-                scanBlocked("Absensi ditolak: "+reason);
-                return false;
-            }
-            // Gangguan koneksi: lanjutkan.
-        }
+        sessionStatusCheck=cloudPost("checkSession",{sessionId:session.id,token},0)
+            .then(check=>{
+                if(check && check.active===false){
+                    return {
+                        ok:false,
+                        inactive:true,
+                        message:"QR ini sudah dinonaktifkan. Absensi baru bisa dilakukan setelah HRD atau Koor KP mengaktifkannya kembali.",
+                        statusText:"QR dinonaktifkan oleh HRD/Koor KP. Absensi tidak dapat dilakukan."
+                    };
+                }
+                return {ok:true};
+            })
+            .catch(err=>{
+                if(err && err.authExpired){
+                    return {ok:false,message:"Sesi login habis. Silakan login ulang."};
+                }
+                const msg=String((err && err.message) || "");
+                // Pertahankan perilaku lama: error fatal menolak; gangguan sementara
+                // atau deployment lama yang belum mengenal checkSession tetap lanjut.
+                if(err && err.fatal && !/action tidak dikenali/i.test(msg)){
+                    const reason=typeof shortAttendError==="function" ? shortAttendError(err) : msg;
+                    return {ok:false,message:"Absensi ditolak: "+reason};
+                }
+                return {ok:true,preflightSkipped:true};
+            });
     }
 
-    // Token & jadwal valid. Hentikan kamera scanner (kalau aktif) lalu lanjut ke
-    // langkah verifikasi lokasi (geofencing) dan selfie sebelum absensi disimpan.
+    // Jangan menahan scanner/UI untuk menunggu round-trip checkSession.
     stopScanner();
-    updateScannerStatus(`QR valid: ${session.activity}. Lanjutkan verifikasi lokasi & selfie.`, "success");
-    beginAttendanceCapture(session, token);
+    updateScannerStatus(`QR valid: ${session.activity}. Menyiapkan selfie & verifikasi lokasi...`, "success");
+    beginAttendanceCapture(session,token,sessionStatusCheck);
     return true;
 }
 
@@ -5650,6 +5662,11 @@ async function startScanner(){
         toast("Scanner sudah aktif.", "error"); return;
     }
 
+    // Warm-up lokasi berjalan paralel dengan startup kamera/decoder.
+    if(typeof warmAttendanceLocation==="function"){
+        warmAttendanceLocation().catch(()=>{});
+    }
+
     // Browser HANYA mengizinkan akses kamera (getUserMedia) di "secure context":
     // yaitu halaman HTTPS, atau halaman yang dibuka lewat "localhost".
     // Membuka lewat alamat IP polos seperti http://192.168.x.x akan SELALU
@@ -5684,8 +5701,8 @@ async function startScanner(){
         });
     }catch(e){ html5QrCode = new Html5Qrcode("reader"); }
     html5QrCode.start({facingMode:"environment"}, {
-            fps:15, disableFlip:true,
-            qrbox:(w,h)=>{ const s=Math.floor(Math.min(w,h)*0.72); return {width:s,height:s}; }
+            fps:20, disableFlip:true,
+            qrbox:(w,h)=>{ const s=Math.floor(Math.min(w,h)*0.80); return {width:s,height:s}; }
         },
         decodedText=>{ processAttendance(decodedText, true); },
         errorMessage=>{}
