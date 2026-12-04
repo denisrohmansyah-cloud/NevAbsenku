@@ -218,6 +218,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
 <!-- File tambahan: lokasi (geofencing) & selfie -->
 <link rel="stylesheet" href="geo-selfie.css">
+<link rel="stylesheet" href="attendance-success.css?v=1">
 <link rel="stylesheet" href="sp-warning.css">
 
 <style>
@@ -5511,6 +5512,75 @@ const currentTime = `${wib.hour}:${wib.minute}`;
     return true;
 }
 
+
+/* =========================================================
+   DIALOG SUKSES PRESENSI — ditampilkan hanya setelah simpan berhasil.
+========================================================= */
+function closeAttendanceSuccessModal(){
+    const modal=document.getElementById("attendanceSuccessModal");
+    if(!modal)return;
+    if(modal._escapeHandler) document.removeEventListener("keydown",modal._escapeHandler);
+    document.body.style.overflow=modal.dataset.previousBodyOverflow||"";
+    const returnFocus=modal._returnFocus;
+    modal.remove();
+    if(returnFocus && typeof returnFocus.focus==="function"){
+        try{returnFocus.focus({preventScroll:true});}catch(e){}
+    }
+}
+
+function showAttendanceSuccessModal(session, attendanceRecord){
+    closeAttendanceSuccessModal();
+
+    const modal=document.createElement("div");
+    modal.id="attendanceSuccessModal";
+    modal.className="attendance-success-overlay";
+    modal.setAttribute("role","presentation");
+    modal.dataset.previousBodyOverflow=document.body.style.overflow||"";
+    modal._returnFocus=document.activeElement;
+
+    const recordedAt=new Date(attendanceRecord?.checkIn||Date.now());
+    const validDate=!Number.isNaN(recordedAt.getTime());
+    const dateLabel=validDate
+        ?new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(recordedAt)
+        :"Presensi baru saja dicatat";
+    const timeLabel=validDate
+        ?new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Jakarta"}).format(recordedAt)+" WIB"
+        :"";
+
+    modal.innerHTML=
+        '<section class="attendance-success-card" role="dialog" aria-modal="true" aria-labelledby="attendanceSuccessTitle" aria-describedby="attendanceSuccessMessage">'+
+          '<h2 id="attendanceSuccessTitle">Presensi Berhasil</h2>'+
+          '<div class="attendance-success-icon-wrap" aria-hidden="true"><span class="attendance-success-emblem"><i class="fa-solid fa-check"></i></span></div>'+
+          '<p id="attendanceSuccessMessage" class="attendance-success-message">Kamu berhasil melakukan presensi.</p>'+
+          '<div class="attendance-success-detail">'+
+            '<strong id="attendanceSuccessActivity"></strong>'+
+            '<span id="attendanceSuccessDate"></span>'+
+          '</div>'+
+          '<button type="button" id="attendanceSuccessDone" class="attendance-success-done">Selesai</button>'+
+        '</section>';
+
+    modal.querySelector("#attendanceSuccessActivity").textContent=String(session?.activity||"Kegiatan");
+    modal.querySelector("#attendanceSuccessDate").textContent=dateLabel+(timeLabel?" • "+timeLabel:"");
+    if(typeof cloudSyncEnabled!=="undefined" && !cloudSyncEnabled){
+        modal.querySelector("#attendanceSuccessMessage").textContent=
+            "Presensi tersimpan di perangkat dan menunggu sinkronisasi.";
+    }
+
+    document.body.appendChild(modal);
+    document.body.style.overflow="hidden";
+    modal.classList.add("is-visible");
+    modal.querySelector("#attendanceSuccessDone").addEventListener("click",closeAttendanceSuccessModal);
+
+    modal._escapeHandler=event=>{
+        if(event.key==="Escape"){
+            event.preventDefault();
+            closeAttendanceSuccessModal();
+        }
+    };
+    document.addEventListener("keydown",modal._escapeHandler);
+    modal.querySelector("#attendanceSuccessDone").focus({preventScroll:true});
+}
+
 async function finalizeAttendance(session, token, location, photo){
     const attendance=load(DB.attendance);
     const duplicate=attendance.find(a=> a.sessionId===session.id && a.userId===currentUser.id);
@@ -5560,7 +5630,7 @@ async function finalizeAttendance(session, token, location, photo){
             action:"staf-history"
         });
     }
-    toast(`Absensi ${session.activity} berhasil disimpan.`, "success");
+    showAttendanceSuccessModal(session,savedAttendance);
     updateScannerStatus(`Berhasil hadir: ${session.activity}${session.division!=="-" ? " • "+session.division : ""}`, "success");
     const manualInput=document.getElementById("manualToken");
     if(manualInput) manualInput.value="";
