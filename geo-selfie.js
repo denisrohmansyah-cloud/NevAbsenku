@@ -288,44 +288,92 @@ function haversineDistance(lat1, lng1, lat2, lng2){
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
-function checkGeofence(session){
-    return new Promise(resolve=>{
-        const settings = getSettings();
+// Posisi GPS dapat dihangatkan sejak STAF membuka halaman scanner.
+let attendanceLocationCache=null;
+let attendanceLocationRequest=null;
 
-        // Lokasi & radius khusus kegiatan ini (diatur HRD/Koor KP saat membuat QR)
-        // selalu diprioritaskan di atas pengaturan Lokasi & Radius Kantor yang global.
-        const sessionGeo = (session && session.geoEnabled && session.geoLat!=null && session.geoLng!=null)
-            ? { lat: session.geoLat, lng: session.geoLng, radius: session.geoRadius || 100 }
-            : null;
+function requestAttendanceLocation(options){
+    const config=Object.assign({
+        enableHighAccuracy:true,
+        timeout:8000,
+        maximumAge:5000
+    },options||{});
+    const cached=attendanceLocationCache;
+    if(cached && cached.location && Date.now()-cached.timestamp<=config.maximumAge){
+        return Promise.resolve(cached);
+    }
+    if(attendanceLocationRequest) return attendanceLocationRequest;
+    if(!navigator.geolocation){
+        return Promise.resolve({location:null,error:{code:0,message:"Geolocation tidak didukung."},timestamp:Date.now()});
+    }
 
-        const officeGeo = (settings.geofenceEnabled && settings.officeLat!=null && settings.officeLng!=null)
-            ? { lat: settings.officeLat, lng: settings.officeLng, radius: settings.radius }
-            : null;
-
-        const target = sessionGeo || officeGeo;
-        const source = sessionGeo ? "session" : "office";
-
-        if(!navigator.geolocation){
-            resolve({ enforced: !!target, ok:false, location:null, distance:null, radius: target?target.radius:settings.radius, source, error:"unsupported" });
-            return;
-        }
-
+    attendanceLocationRequest=new Promise(resolve=>{
         navigator.geolocation.getCurrentPosition(
             pos=>{
-                const location = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                if(target){
-                    const distance = haversineDistance(location.lat, location.lng, target.lat, target.lng);
-                    resolve({ enforced:true, ok: distance<=target.radius, distance, radius:target.radius, location, source });
-                }else{
-                    resolve({ enforced:false, ok:true, distance:null, radius:settings.radius, location, source });
-                }
+                const result={
+                    location:{lat:pos.coords.latitude,lng:pos.coords.longitude},
+                    accuracy:Number(pos.coords.accuracy)||null,
+                    timestamp:Number(pos.timestamp)||Date.now()
+                };
+                attendanceLocationCache=result;
+                resolve(result);
             },
-            err=>{
-                resolve({ enforced: !!target, ok:false, location:null, distance:null, radius: target?target.radius:settings.radius, source, error:err });
-            },
-            { enableHighAccuracy:true, timeout:10000, maximumAge:0 }
+            error=>resolve({location:null,error,timestamp:Date.now()}),
+            config
         );
+    }).finally(()=>{attendanceLocationRequest=null;});
+    return attendanceLocationRequest;
+}
+
+function warmAttendanceLocation(){
+    return requestAttendanceLocation({
+        enableHighAccuracy:true,
+        timeout:8000,
+        maximumAge:5000
     });
+}
+
+function getAttendanceGeofenceConfig(session){
+    const settings=getSettings();
+    // Lokasi kegiatan selalu diprioritaskan dari geofence kantor.
+    const sessionGeo=(session && session.geoEnabled && session.geoLat!=null && session.geoLng!=null)
+        ?{lat:session.geoLat,lng:session.geoLng,radius:session.geoRadius||100}
+        :null;
+    const officeGeo=(settings.geofenceEnabled && settings.officeLat!=null && settings.officeLng!=null)
+        ?{lat:settings.officeLat,lng:settings.officeLng,radius:settings.radius}
+        :null;
+    return {settings,target:sessionGeo||officeGeo,source:sessionGeo?"session":"office"};
+}
+
+function isAttendanceGeofenceRequired(session){
+    return !!getAttendanceGeofenceConfig(session).target;
+}
+
+async function checkGeofence(session){
+    const {settings,target,source}=getAttendanceGeofenceConfig(session);
+    const position=await requestAttendanceLocation({
+        enableHighAccuracy:!!target,
+        timeout:target?8000:5000,
+        maximumAge:target?10000:30000
+    });
+    const location=position&&position.location||null;
+
+    if(!location){
+        return {
+            enforced:!!target,
+            ok:!target,
+            location:null,
+            distance:null,
+            radius:target?target.radius:settings.radius,
+            source,
+            error:position&&position.error
+        };
+    }
+    if(!target){
+        return {enforced:false,ok:true,distance:null,radius:settings.radius,location,source};
+    }
+    const distance=haversineDistance(location.lat,location.lng,target.lat,target.lng);
+    return {enforced:true,ok:distance<=target.radius,distance,radius:target.radius,location,source};
 }
 
 
@@ -455,63 +503,84 @@ function saveOfficeLocation(){
 SELFIE + VERIFIKASI LOKASI SAAT ABSEN (STAF)
 ========================================================= */
 
-function beginAttendanceCapture(session, token){
-    pendingAttendance = { session, token, location:null, locationOk:true, photo:null };
+function beginAttendanceCapture(session,token){
+    const attempt={
+        session,token,location:null,
+        locationOk:isAttendanceGeofenceRequired(session)?null:true,
+        photo:null,
+        geofencePromise:null
+    };
+    pendingAttendance=attempt;
 
-    const video = document.getElementById("selfieVideo");
-    const preview = document.getElementById("selfiePreview");
-    const statusEl = document.getElementById("selfieLocationStatus");
-
+    const video=document.getElementById("selfieVideo");
+    const preview=document.getElementById("selfiePreview");
+    const statusEl=document.getElementById("selfieLocationStatus");
     document.getElementById("selfieCaptureBtn").classList.remove("hidden");
     document.getElementById("selfieRetakeBtn").classList.add("hidden");
     document.getElementById("selfieSubmitBtn").classList.add("hidden");
     preview.classList.add("hidden");
     video.classList.remove("hidden");
 
-    statusEl.textContent = "Mendapatkan lokasi...";
-    statusEl.style.background = "#f7f7f7";
-    statusEl.style.color = "#555";
-
+    statusEl.textContent="Memeriksa lokasi...";
+    statusEl.style.background="#f7f7f7";
+    statusEl.style.color="#555";
     document.getElementById("selfieModal").classList.add("show");
 
-    // "Bangunkan" server Apps Script selagi pengguna berfoto, supaya pengiriman nanti tidak kena cold start.
-    try{ if(typeof CLOUD_SCRIPT_URL==="string") fetch(cacheBust(CLOUD_SCRIPT_URL+"?action=bootstrap"),{cache:"no-store"}).catch(()=>{}); }catch(e){}
+    // Keep the existing Apps Script warm-up, but do not block camera startup on it.
+    try{if(typeof CLOUD_SCRIPT_URL==="string")fetch(cacheBust(CLOUD_SCRIPT_URL+"?action=bootstrap"),{cache:"no-store"}).catch(()=>{});}catch(e){}
 
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio:false })
+    // Camera and GPS start concurrently. Any session-specific geofence is already
+    // known from the QR payload / resolveToken response.
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false})
         .then(stream=>{
-            selfieStream = stream;
-            video.srcObject = stream;
+            if(pendingAttendance!==attempt){
+                stream.getTracks().forEach(track=>track.stop());
+                return;
+            }
+            selfieStream=stream;
+            video.srcObject=stream;
         })
         .catch(()=>{
-            toast("Kamera tidak bisa diakses. Aktifkan izin kamera.", "error");
+            if(pendingAttendance!==attempt)return;
+            toast("Kamera tidak bisa diakses. Aktifkan izin kamera.","error");
             closeSelfieModal();
         });
 
-    checkGeofence(session).then(result=>{
-        if(!pendingAttendance) return; // modal sudah ditutup duluan
-        pendingAttendance.location = result.location;
-
-        const originLabel = result.source==="session" ? "kegiatan ini" : "kantor";
-
+    attempt.geofencePromise=checkGeofence(session);
+    attempt.geofencePromise.then(result=>{
+        if(pendingAttendance!==attempt)return;
+        attempt.location=result.location;
+        attempt.locationOk=result.ok;
+        const originLabel=result.source==="session"?"kegiatan ini":"kantor";
         if(result.enforced){
-            pendingAttendance.locationOk = result.ok;
             if(result.ok){
-                statusEl.textContent = `Lokasi valid (±${Math.round(result.distance)} m dari titik ${originLabel}).`;
-                statusEl.style.background = "#dcfce7"; statusEl.style.color = "#15803d";
+                statusEl.textContent=`Lokasi valid (±${Math.round(result.distance)} m dari titik ${originLabel}).`;
+                statusEl.style.background="#dcfce7";
+                statusEl.style.color="#15803d";
             }else if(result.distance!=null){
-                statusEl.textContent = `Anda berada di luar radius ${originLabel} (±${Math.round(result.distance)} m, radius diizinkan ${result.radius} m). Absensi tidak dapat dikirim.`;
-                statusEl.style.background = "#fee2e2"; statusEl.style.color = "#b91c1c";
+                statusEl.textContent=`Anda berada di luar radius ${originLabel} (±${Math.round(result.distance)} m, radius diizinkan ${result.radius} m). Absensi tidak dapat dikirim.`;
+                statusEl.style.background="#fee2e2";
+                statusEl.style.color="#b91c1c";
             }else{
-                statusEl.textContent = "Tidak dapat memastikan lokasi Anda. Aktifkan GPS/izin lokasi lalu coba lagi.";
-                statusEl.style.background = "#fee2e2"; statusEl.style.color = "#b91c1c";
+                statusEl.textContent="Tidak dapat memastikan lokasi Anda. Aktifkan GPS/izin lokasi lalu coba lagi.";
+                statusEl.style.background="#fee2e2";
+                statusEl.style.color="#b91c1c";
             }
         }else{
-            pendingAttendance.locationOk = true;
-            statusEl.textContent = result.location
-                ? "Lokasi tercatat (validasi radius belum diaktifkan untuk kegiatan/kantor ini)."
-                : "Lokasi tidak tersedia, namun validasi radius tidak diaktifkan sehingga absen tetap dapat dilanjutkan.";
-            statusEl.style.background = "#f7f7f7"; statusEl.style.color = "#555";
+            attempt.locationOk=true;
+            statusEl.textContent=result.location
+                ?"Lokasi tercatat (validasi radius belum diaktifkan untuk kegiatan/kantor ini)."
+                :"Lokasi tidak tersedia, namun validasi radius tidak diaktifkan sehingga absen tetap dapat dilanjutkan.";
+            statusEl.style.background="#f7f7f7";
+            statusEl.style.color="#555";
         }
+    }).catch(error=>{
+        if(pendingAttendance!==attempt)return;
+        if(isAttendanceGeofenceRequired(session))attempt.locationOk=false;
+        statusEl.textContent="Verifikasi lokasi gagal. Periksa izin GPS lalu coba lagi.";
+        statusEl.style.background="#fee2e2";
+        statusEl.style.color="#b91c1c";
+        console.warn("Geofence check failed:",error);
     });
 }
 
@@ -561,32 +630,46 @@ async function submitAttendanceWithSelfie(){
         closeSelfieModal();
         return;
     }
-    if(!pendingAttendance.photo){
-        toast("Ambil selfie dulu.", "error");
+    const attempt=pendingAttendance;
+    if(!attempt.photo){
+        toast("Ambil selfie dulu.","error");
         return;
     }
-    if(pendingAttendance.locationOk === false){
-        toast("Di luar radius lokasi absensi.", "error");
+    if(attempt.locationOk===false){
+        toast("Di luar radius lokasi absensi atau lokasi tidak dapat diverifikasi.","error");
         return;
     }
 
-    // finalizeAttendance() (lihat cloud-sync.js) bersifat async karena foto perlu
-    // diunggah ke Google Drive & data disimpan ke Google Sheets terlebih dahulu.
-    const submitBtn = document.getElementById("selfieSubmitBtn");
-    const retakeBtn = document.getElementById("selfieRetakeBtn");
-    if(submitBtn){ submitBtn.disabled = true; submitBtn.innerHTML = "<i class=\"fa-solid fa-spinner fa-spin\"></i> Menyimpan..."; }
-    if(retakeBtn) retakeBtn.disabled = true;
+    const submitBtn=document.getElementById("selfieSubmitBtn");
+    const retakeBtn=document.getElementById("selfieRetakeBtn");
+    if(submitBtn){submitBtn.disabled=true;submitBtn.innerHTML="<i class=\"fa-solid fa-spinner fa-spin\"></i> Memeriksa...";}
+    if(retakeBtn)retakeBtn.disabled=true;
 
     let saved=false;
     try{
-        await finalizeAttendance(pendingAttendance.session, pendingAttendance.token, pendingAttendance.location, pendingAttendance.photo);
+        // Wait only when geofence is enforced. GPS and selfie camera were already
+        // started together; without geofence, location remains best-effort.
+        if(attempt.locationOk===null && attempt.geofencePromise){
+            if(submitBtn)submitBtn.innerHTML="<i class=\"fa-solid fa-spinner fa-spin\"></i> Memeriksa lokasi...";
+            const locationResult=await attempt.geofencePromise;
+            if(pendingAttendance!==attempt)return;
+            attempt.location=locationResult.location;
+            attempt.locationOk=locationResult.ok;
+        }
+        if(attempt.locationOk===false){
+            toast("Lokasi belum valid. Aktifkan GPS dan pastikan berada di dalam radius presensi.","error");
+            return;
+        }
+
+        if(submitBtn)submitBtn.innerHTML="<i class=\"fa-solid fa-spinner fa-spin\"></i> Menyimpan...";
+        await finalizeAttendance(attempt.session,attempt.token,attempt.location,attempt.photo);
         saved=true;
     }catch(err){
-        toast("Absensi belum tersimpan: "+(err && err.message ? err.message : "gagal menghubungi server"), "error");
+        toast("Absensi belum tersimpan: "+(err && err.message ? err.message : "gagal menghubungi server"),"error");
     }finally{
-        if(submitBtn){ submitBtn.disabled = false; submitBtn.innerHTML = "<i class=\"fa-solid fa-check\"></i> Kirim Absensi"; }
-        if(retakeBtn) retakeBtn.disabled = false;
-        if(saved) closeSelfieModal();
+        if(submitBtn && submitBtn.isConnected){submitBtn.disabled=false;submitBtn.innerHTML="<i class=\"fa-solid fa-check\"></i> Kirim Absensi";}
+        if(retakeBtn && retakeBtn.isConnected)retakeBtn.disabled=false;
+        if(saved && pendingAttendance===attempt)closeSelfieModal();
     }
 }
 
