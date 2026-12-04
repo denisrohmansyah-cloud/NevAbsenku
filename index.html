@@ -4959,13 +4959,10 @@ function showPage(page){
     if(page==="koor-permit") renderPermitApproval("koor");
     if(page==="documents" && typeof loadDocuments==="function") loadDocuments();
     if(page==="staf-scan" && currentUser.role==="STAF"){
-        // Mulai memuat decoder QR dan menghangatkan GPS saat halaman scanner dibuka,
-        // sehingga keduanya berjalan sebelum QR diarahkan ke kamera.
+        // Muat decoder QR saat halaman dibuka; izin kamera/lokasi tetap diminta
+        // setelah pengguna menekan tombol Mulai Scanner.
         if(typeof window.ensureNevQrScanner==="function"){
             window.ensureNevQrScanner().catch(error=>console.warn("Preload scanner QR tertunda:",error));
-        }
-        if(typeof warmAttendanceLocation==="function"){
-            warmAttendanceLocation().catch(()=>{});
         }
     }
     if(page==="staf-profile" && typeof staffRenderProfile==="function") staffRenderProfile();
@@ -5371,7 +5368,6 @@ async function processAttendanceCore(token){
     const decoded = decodeSessionToken(token);
     const byToken = sessions.find(s => String(s.token || "").trim() === token);
     let local = byToken || (decoded && sessions.find(s => s.id === decoded.id)) || null;
-    let resolvedFresh = false;
 
     let session = null;
     if(decoded){
@@ -5394,7 +5390,6 @@ async function processAttendanceCore(token){
             const r = await cloudPost("resolveToken", { token }, 1);
             if(r && r.session){
                 session = { ...r.session, token };
-                resolvedFresh = true;
                 local = sessions.find(s => s.id === session.id) || null;
                 if(local){
                     local.active = session.active; local.attendanceSubmitted = session.attendanceSubmitted;
@@ -5485,42 +5480,12 @@ const currentTime = `${wib.hour}:${wib.minute}`;
         return;
     }
 
-    // Mulai pemeriksaan status QR di server, tetapi jangan menunggu di sini.
-    // Kamera selfie dan geofence dibuka bersamaan agar waktu tunggu network tertutup
-    // oleh waktu pengguna mengambil selfie. addAttendance tetap memvalidasi ulang semuanya.
-    let sessionStatusCheck=Promise.resolve({ok:true});
-    if(!resolvedFresh && typeof cloudSyncEnabled!=="undefined" && cloudSyncEnabled){
-        sessionStatusCheck=cloudPost("checkSession",{sessionId:session.id,token},0)
-            .then(check=>{
-                if(check && check.active===false){
-                    return {
-                        ok:false,
-                        inactive:true,
-                        message:"QR ini sudah dinonaktifkan. Absensi baru bisa dilakukan setelah HRD atau Koor KP mengaktifkannya kembali.",
-                        statusText:"QR dinonaktifkan oleh HRD/Koor KP. Absensi tidak dapat dilakukan."
-                    };
-                }
-                return {ok:true};
-            })
-            .catch(err=>{
-                if(err && err.authExpired){
-                    return {ok:false,message:"Sesi login habis. Silakan login ulang."};
-                }
-                const msg=String((err && err.message) || "");
-                // Pertahankan perilaku lama: error fatal menolak; gangguan sementara
-                // atau deployment lama yang belum mengenal checkSession tetap lanjut.
-                if(err && err.fatal && !/action tidak dikenali/i.test(msg)){
-                    const reason=typeof shortAttendError==="function" ? shortAttendError(err) : msg;
-                    return {ok:false,message:"Absensi ditolak: "+reason};
-                }
-                return {ok:true,preflightSkipped:true};
-            });
-    }
-
-    // Jangan menahan scanner/UI untuk menunggu round-trip checkSession.
-    stopScanner();
+    // Jangan melakukan checkSession terpisah: addAttendance memeriksa ulang
+    // status QR, token, waktu, divisi, duplikasi dan geofence di server secara atomik.
+    // Untuk QR pendek, resolveToken di atas tetap diperlukan untuk mengambil data sesi.
+    await stopScanner();
     updateScannerStatus(`QR valid: ${session.activity}. Menyiapkan selfie & verifikasi lokasi...`, "success");
-    beginAttendanceCapture(session,token,sessionStatusCheck);
+    beginAttendanceCapture(session,token);
     return true;
 }
 
@@ -5658,12 +5623,15 @@ async function startScanner(){
     if(currentUser?.role!=="STAF"){
         toast("Fitur scanner hanya tersedia untuk STAF.", "error"); return;
     }
-    if(html5QrCode){
-        toast("Scanner sudah aktif.", "error"); return;
+    if(html5QrCode || scannerStopPromise){
+        toast("Scanner sedang aktif atau dihentikan. Tunggu sebentar lalu coba lagi.", "error"); return;
     }
 
-    // Warm-up lokasi berjalan paralel dengan startup kamera/decoder.
-    if(typeof warmAttendanceLocation==="function"){
+    // Jika geofence kantor aktif, mulai GPS bersamaan dengan startup scanner.
+    // Jangan memunculkan prompt lokasi bila presensi tidak memakai geofence kantor.
+    if(typeof warmAttendanceLocation==="function" &&
+       typeof getAttendanceGeofenceConfig==="function" &&
+       getAttendanceGeofenceConfig(null).target){
         warmAttendanceLocation().catch(()=>{});
     }
 
@@ -5701,7 +5669,7 @@ async function startScanner(){
         });
     }catch(e){ html5QrCode = new Html5Qrcode("reader"); }
     html5QrCode.start({facingMode:"environment"}, {
-            fps:20, disableFlip:true,
+            fps:18, disableFlip:true,
             qrbox:(w,h)=>{ const s=Math.floor(Math.min(w,h)*0.80); return {width:s,height:s}; }
         },
         decodedText=>{ processAttendance(decodedText, true); },
@@ -5803,17 +5771,32 @@ function setupScannerPinchZoom(){
     readerEl.addEventListener("touchend", ()=>{ scannerPinchState = null; });
 }
 
+let scannerStopPromise=null;
 function stopScanner(){
-    if(!html5QrCode) return;
-    html5QrCode.stop().then(()=>{
-        html5QrCode.clear();
-        html5QrCode=null;
-        updateScannerStatus("Scanner dihentikan.", "normal");
-        const box=document.getElementById("scannerZoomBox");
-        if(box) box.classList.add("hidden");
-        const readerEl=document.getElementById("reader");
-        if(readerEl) delete readerEl.dataset.pinchBound;
-    }).catch(()=>{ html5QrCode=null; });
+    if(scannerStopPromise) return scannerStopPromise;
+    const scanner=html5QrCode;
+    if(!scanner) return Promise.resolve(false);
+
+    // Detach immediately so subsequent decoded frames cannot start another attendance flow.
+    html5QrCode=null;
+    scannerStopPromise=Promise.resolve()
+        .then(()=>scanner.stop())
+        .then(()=>{
+            try{scanner.clear();}catch(error){}
+            updateScannerStatus("Scanner dihentikan.","normal");
+            const box=document.getElementById("scannerZoomBox");
+            if(box)box.classList.add("hidden");
+            const readerEl=document.getElementById("reader");
+            if(readerEl)delete readerEl.dataset.pinchBound;
+            return true;
+        })
+        .catch(error=>{
+            console.warn("Gagal menghentikan kamera QR secara normal:",error);
+            try{scanner.clear();}catch(e){}
+            return false;
+        })
+        .finally(()=>{scannerStopPromise=null;});
+    return scannerStopPromise;
 }
 
 function updateScannerStatus(message,type){
