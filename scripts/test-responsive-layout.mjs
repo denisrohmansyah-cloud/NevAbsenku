@@ -236,6 +236,22 @@ try{
       assert.deepEqual(controlOverflow,[],viewport.width+"px "+entry.role+" has controls outside viewport");
 
       if(entry.role==="STAF"){
+        await page.evaluate(()=>{
+          showPage("staf-dashboard");
+          showAttendanceSuccessModal(
+            {activity:"Rapat QA"},
+            {checkIn:"2026-12-04T01:08:00.000Z"}
+          );
+        });
+        const successDialog=page.locator("#attendanceSuccessModal");
+        await successDialog.waitFor({state:"visible"});
+        assert.equal(await successDialog.locator("#attendanceSuccessTitle").textContent(),"Presensi Berhasil");
+        assert.equal(await successDialog.locator("#attendanceSuccessActivity").textContent(),"Rapat QA");
+        assert.match(await successDialog.locator("#attendanceSuccessDate").textContent(),/WIB/);
+        await successDialog.locator("#attendanceSuccessDone").click();
+        assert.equal(await page.locator("#attendanceSuccessModal").count(),0,
+          viewport.width+"px success dialog should close after tapping Selesai");
+
         await page.evaluate(()=>showPage("staf-calendar"));
         assert.equal(await page.locator(".page.active").getAttribute("id"),"page-staf-calendar");
         await page.evaluate(()=>showPage("staf-scan"));
