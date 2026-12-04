@@ -127,7 +127,10 @@
   border-radius:14px;
   background:linear-gradient(100deg,#e50914 0%,#c80b16 100%);
   color:#fff;
-  font:800 16px/1.2 inherit;
+  font-family:inherit;
+  font-size:16px;
+  font-weight:800;
+  line-height:1.2;
   cursor:pointer;
   box-shadow:0 7px 17px rgba(197,12,23,.17);
   transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
